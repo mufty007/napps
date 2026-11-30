@@ -8,7 +8,17 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class EventRsvp extends Model
 {
-    public const STATUSES = ['going', 'maybe', 'declined'];
+    public const GOING = 'going';
+
+    public const MAYBE = 'maybe';
+
+    public const DECLINED = 'declined';
+
+    /** Asked to go when the event was full; promoted in order when a place frees up. */
+    public const WAITLIST = 'waitlist';
+
+    /** What a member can choose. Waitlist is given, never chosen. */
+    public const STATUSES = [self::GOING, self::MAYBE, self::DECLINED];
 
     protected $fillable = ['event_id', 'user_id', 'status'];
 
@@ -16,15 +26,25 @@ class EventRsvp extends Model
     public static function statusLabels(): array
     {
         return [
-            'going' => __('Going'),
-            'maybe' => __('Maybe'),
-            'declined' => __("Can't go"),
+            self::GOING => __('Going'),
+            self::MAYBE => __('Maybe'),
+            self::DECLINED => __("Can't go"),
         ];
     }
 
     public function statusLabel(): string
     {
-        return self::statusLabels()[$this->status] ?? $this->status;
+        return $this->status === self::WAITLIST ? __('Waitlist') : (self::statusLabels()[$this->status] ?? $this->status);
+    }
+
+    public function statusTone(): string
+    {
+        return match ($this->status) {
+            self::GOING => 'success',
+            self::MAYBE => 'warning',
+            self::WAITLIST => 'info',
+            default => 'neutral',
+        };
     }
 
     /** @return BelongsTo<Event, $this> */

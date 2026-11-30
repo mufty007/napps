@@ -4,6 +4,7 @@ namespace Modules\Announcements\Seeders;
 
 use App\Models\Chapter;
 use App\Models\School;
+use App\Models\State;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Modules\Announcements\Models\Election;
@@ -115,6 +116,8 @@ class AnnouncementsDemoSeeder extends Seeder
                 'starts_at' => now()->addDays(10)->setTime(16, 0),
                 'ends_at' => now()->addDays(10)->setTime(17, 30),
                 'author' => $kanoChapter,
+                'chapter' => 'Kano Chapter',
+                'audience' => 'members',
             ],
             [
                 'slug' => 'katsina-north-agm-2026',
@@ -126,6 +129,8 @@ class AnnouncementsDemoSeeder extends Seeder
                 'starts_at' => now()->addDays(28)->setTime(10, 0),
                 'ends_at' => now()->addDays(28)->setTime(15, 0),
                 'author' => $katsinaState,
+                'chapter' => 'Katsina North Chapter',
+                'audience' => 'members',
             ],
             [
                 'slug' => 'national-proprietors-forum',
@@ -146,10 +151,27 @@ class AnnouncementsDemoSeeder extends Seeder
                 'starts_at' => now()->addDays(16)->setTime(15, 0),
                 'ends_at' => now()->addDays(16)->setTime(17, 0),
                 'author' => $kanoChapter,
+                'chapter' => 'Kano Chapter',
+                'capacity' => 2, // small on purpose: shows the waitlist in the demo
+            ],
+            [
+                'slug' => 'kano-state-bursars-training',
+                'title' => 'Bursars training: receipts, reconciliation and arrears',
+                'kind' => 'training',
+                'summary' => 'A hands-on morning for school bursars across Kano State.',
+                'venue' => 'Kano State NAPPS office, Nassarawa',
+                'starts_at' => now()->addDays(21)->setTime(9, 0),
+                'ends_at' => now()->addDays(21)->setTime(13, 0),
+                'author' => $kanoChapter,
+                'state' => 'Kano',
             ],
         ];
 
         foreach ($events as $row) {
+            // The organiser's place in the org chain decides who manages the event.
+            $chapter = isset($row['chapter']) ? Chapter::query()->where('name', $row['chapter'])->first() : null;
+            $stateId = $chapter->state_id ??(isset($row['state']) ? State::query()->where('name', $row['state'])->value('id') : null);
+
             Event::query()->updateOrCreate(
                 ['slug' => $row['slug']],
                 [
@@ -159,10 +181,13 @@ class AnnouncementsDemoSeeder extends Seeder
                     'body' => $row['body'] ?? null,
                     'venue' => $row['venue'] ?? null,
                     'online_url' => $row['online_url'] ?? null,
+                    'capacity' => $row['capacity'] ?? null,
                     'starts_at' => $row['starts_at'],
                     'ends_at' => $row['ends_at'],
-                    'audience' => 'public',
-                    'level' => 'national',
+                    'audience' => $row['audience'] ?? 'public',
+                    'level' => $chapter ? 'chapter' : ($stateId ? 'state' : 'national'),
+                    'state_id' => $stateId,
+                    'chapter_id' => $chapter?->id,
                     'author_id' => ($row['author'] ?? $author)->id,
                     'published_at' => now()->subDays(3),
                 ],
@@ -289,6 +314,8 @@ class AnnouncementsDemoSeeder extends Seeder
                 'ends_at' => now()->subWeeks(3)->setTime(12, 30),
                 'audience' => 'members',
                 'level' => 'chapter',
+                'state_id' => Chapter::query()->where('name', 'Kano Chapter')->value('state_id'),
+                'chapter_id' => Chapter::query()->where('name', 'Kano Chapter')->value('id'),
                 'author_id' => $author->id,
                 'published_at' => now()->subWeeks(5),
                 'agenda' => [
@@ -315,13 +342,15 @@ class AnnouncementsDemoSeeder extends Seeder
             if ($phone !== '+2348000000014') {
                 EventCheckin::query()->firstOrCreate(
                     ['event_id' => $past->id, 'user_id' => $person->id],
-                    ['checked_in_at' => $past->starts_at->copy()->addMinutes(random_int(-20, 15)), 'checked_in_by' => $author->id],
+                    ['checked_in_at' => $past->starts_at->copy()->addMinutes(random_int(-20, 15)), 'checked_in_by' => $author->id, 'method' => EventCheckin::PASS],
                 );
             }
         }
 
-        foreach ($people->only(['+2348000000004', '+2348000000005']) as $person) {
-            foreach (['kano-chapter-fee-collection-webinar' => 'going', 'landlord-dispute-clinic' => 'maybe'] as $slug => $status) {
+        // toBase(): Eloquent's only() filters by primary key, not by these phone keys.
+        foreach ($people->toBase()->only(['+2348000000004', '+2348000000005']) as $person) {
+            // Two going fills the lease clinic (capacity 2), so the demo shows a full event with a waitlist.
+            foreach (['kano-chapter-fee-collection-webinar' => 'going', 'landlord-dispute-clinic' => 'going'] as $slug => $status) {
                 $event = Event::query()->where('slug', $slug)->first();
 
                 if ($event) {

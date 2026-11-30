@@ -6,9 +6,13 @@ use App\Enums\Role;
 use App\Support\Modules\ModuleServiceProvider;
 use App\Support\Navigation\Navigation;
 use App\Support\Navigation\NavItem;
+use App\Support\Notifications\NotificationPreferences;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\View;
+use Modules\Announcements\Http\Composers\HomeHighlights;
 use Modules\Announcements\Models\Election;
 use Modules\Announcements\Models\Event;
+use Modules\Announcements\Notifications\EventNotice;
 use Modules\Announcements\Policies\ElectionPolicy;
 use Modules\Announcements\Policies\EventPolicy;
 
@@ -105,6 +109,11 @@ class AnnouncementsServiceProvider extends ModuleServiceProvider
 
     protected function bootModule(): void
     {
+        $this->app->make(NotificationPreferences::class)
+            ->register(EventNotice::CATEGORY, 'Events', 'Cancellations, a place opening up on a waitlist, and check-in duties.', ['sms' => true, 'mail' => true], order: 15);
+
+        View::composer('announcements::home.highlights', HomeHighlights::class);
+
         Gate::policy(Event::class, EventPolicy::class);
         Gate::policy(Election::class, ElectionPolicy::class);
     }

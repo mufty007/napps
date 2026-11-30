@@ -6,7 +6,9 @@ use Modules\Announcements\Http\Controllers\ElectionController;
 use Modules\Announcements\Http\Controllers\EventCheckinController;
 use Modules\Announcements\Http\Controllers\EventController;
 use Modules\Announcements\Http\Controllers\EventRsvpController;
+use Modules\Announcements\Http\Controllers\EventStaffController;
 use Modules\Announcements\Http\Controllers\JobBoardController;
+use Modules\Announcements\Http\Controllers\ManageEventController;
 use Modules\Announcements\Http\Controllers\NewsController;
 use Modules\Announcements\Models\Event;
 use Modules\Announcements\Models\JobListing;
@@ -30,6 +32,8 @@ Route::get('/news/{news}', [NewsController::class, 'show'])->name('news.show');
 
 Route::get('/events', [EventController::class, 'index'])->name('events.index');
 Route::get('/events/{event}', [EventController::class, 'show'])->name('events.show');
+Route::get('/events/{event}/calendar.ics', [EventController::class, 'ics'])->name('events.ics');
+Route::get('/events/{event}/cover', [EventController::class, 'cover'])->middleware('throttle:240,1')->name('events.cover');
 
 Route::get('/jobs', [JobBoardController::class, 'index'])->name('jobs.index');
 Route::get('/jobs/{job}', [JobBoardController::class, 'show'])->name('jobs.show');
@@ -44,6 +48,12 @@ Route::middleware('member')->group(function () {
         ->middleware('signed')->name('events.checkin.self');
     Route::get('/events/{event}/check-in/{user}', [EventCheckinController::class, 'scan'])
         ->middleware('signed')->name('events.checkin.scan');
+
+    // The check-in desk: organisers and the helpers they named for this event (EventPolicy::checkInOthers).
+    Route::get('/events/{event}/desk', [EventCheckinController::class, 'desk'])->name('events.desk');
+    Route::post('/events/{event}/desk/walk-in', [EventCheckinController::class, 'walkIn'])->middleware('throttle:60,1')->name('events.desk.walk-in');
+    Route::post('/events/{event}/desk/{user}', [EventCheckinController::class, 'check'])->name('events.desk.check');
+    Route::delete('/events/{event}/desk/{user}', [EventCheckinController::class, 'undo'])->name('events.desk.undo');
 
     // Member directory and elections.
     Route::get('/directory', [DirectoryController::class, 'index'])->name('directory.index');
@@ -74,14 +84,20 @@ Route::middleware('member')->group(function () {
         Route::put('/{news}', [NewsController::class, 'update'])->name('update');
     });
 
+    // Scoped to the organiser's area by EventPolicy::manage.
     Route::middleware('can:events.manage')->prefix('manage/events')->name('events.')->group(function () {
-        Route::get('/', [EventController::class, 'manage'])->name('manage');
-        Route::get('/create', [EventController::class, 'create'])->name('create');
-        Route::post('/', [EventController::class, 'store'])->name('store');
-        Route::get('/{event}/edit', [EventController::class, 'edit'])->name('edit');
-        Route::put('/{event}', [EventController::class, 'update'])->name('update');
+        Route::get('/', [ManageEventController::class, 'index'])->name('manage');
+        Route::get('/create', [ManageEventController::class, 'create'])->name('create');
+        Route::post('/', [ManageEventController::class, 'store'])->name('store');
+        Route::get('/{event}/edit', [ManageEventController::class, 'edit'])->name('edit');
+        Route::put('/{event}', [ManageEventController::class, 'update'])->name('update');
+        Route::delete('/{event}', [ManageEventController::class, 'destroy'])->name('destroy');
+        Route::post('/{event}/cancel', [ManageEventController::class, 'cancel'])->name('cancel');
         Route::get('/{event}/attendance', [EventCheckinController::class, 'attendance'])->name('attendance');
+        Route::get('/{event}/attendance/export', [EventCheckinController::class, 'export'])->name('attendance.export');
         Route::post('/{event}/attendance/{user}', [EventCheckinController::class, 'manual'])->name('attendance.checkin');
+        Route::post('/{event}/helpers', [EventStaffController::class, 'store'])->name('helpers.store');
+        Route::delete('/{event}/helpers/{user}', [EventStaffController::class, 'destroy'])->name('helpers.destroy');
     });
 
     Route::middleware('can:jobs.manage')->prefix('manage/jobs')->name('jobs.')->group(function () {

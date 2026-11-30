@@ -19,7 +19,8 @@ Horizon, Reverb, Scout, DomPDF, Laravel Excel; Pest, Larastan, Pint.
 - `resources/views/components/ui/` - Blade UI kit (`<x-ui.button>`, `<x-ui.card>`,
   `<x-ui.input>`, `<x-ui.stat>`, `<x-ui.modal>`, ...). Layouts in
   `components/layouts/` (`app`, `auth`, `public`).
-- `resources/js/motion.js` - `x-reveal`, `x-count-up`, `x-pop` (GSAP/Anime.js, lazy-loaded).
+- `resources/js/motion.js` - `x-reveal`, `x-count-up`, `x-pop` on the native Web
+  Animations API (no library download; first-screen content is never hidden).
 - `app/Services/Payments/` - gateway-agnostic online payments (Paystack; a
   simulated checkout locally). Modules start them with `PaymentService::start()`
   and record money in a `PaymentConfirmed` listener; never call Paystack directly.
@@ -66,6 +67,13 @@ Performance notes:
 - SQLite runs in WAL mode with a 5 s busy timeout (`config/database.php`).
 - Deploys: `php artisan optimize` (config, routes, events, views and the Blade
   Icons manifest).
+- `resources/js/navigate.js` soft-navigates both shells (`meta[name=napps-shell]`
+  is `app` or `public`) and prefetches links on hover; give swappable blocks
+  `data-nav-region` plus an `id`.
+- The cache only unserialises scalars and arrays (`cache.serializable_classes`
+  is false): cache ids, names and counts, never Eloquent models.
+- First visits after a pull are slow on Windows because Blade compiles every
+  view (~25 s for all of them here); `php artisan view:cache` does it up front.
 - Community pages: `SpaceDirectory` memoises spaces per request and
   `prime()`s author profiles in bulk; preload a page's authors before rendering
   post cards. `RoleAssignment::preloadScopeModels()` batch-loads org units.

@@ -57,4 +57,5 @@ and `bootModule()` for policies, listeners and schedules.
 - **Tell Larastan about module tables.** Add `modules/{Name}/database/migrations`
   to `databaseMigrationsPath` in `phpstan.neon`.
 - **Keep pages light** (PRD: < 500 KB on 3G). Load heavy JS on demand, as
-  `resources/js/motion.js` and `connectEcho()` do.
+  `connectEcho()` does, and prefer browser APIs (Web Animations,
+  BarcodeDetector) over libraries.

@@ -1,6 +1,10 @@
-{{-- Compact pager: "1–15 of 42" with previous / next, page numbers from sm up. --}}
+{{--
+    Compact pager: "1–15 of 42" with previous / next, page numbers from sm up.
+    The label is "Page navigation", not "Pagination": __('Pagination') loads
+    Laravel's pagination.php array on case-insensitive filesystems (Windows, macOS).
+--}}
 @if ($paginator->hasPages())
-    <nav role="navigation" aria-label="{{ __('Pagination') }}" class="flex items-center justify-between gap-3 text-sm">
+    <nav role="navigation" aria-label="{{ __('Page navigation') }}" class="flex items-center justify-between gap-3 text-sm">
         <p class="text-muted">
             @if ($paginator->firstItem())
                 {!! __(':from–:to of :total', ['from' => '<span class="font-semibold text-ink tabular">'.$paginator->firstItem().'</span>', 'to' => '<span class="font-semibold text-ink tabular">'.$paginator->lastItem().'</span>', 'total' => '<span class="font-semibold text-ink tabular">'.$paginator->total().'</span>']) !!}

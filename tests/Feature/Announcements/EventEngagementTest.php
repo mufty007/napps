@@ -36,7 +36,7 @@ it('lets a signed-in member RSVP and change their answer, one row per person', f
     expect(EventRsvp::query()->count())->toBe(1)
         ->and(EventRsvp::query()->sole()->status)->toBe('declined');
 
-    $this->get(route('events.show', $event))->assertOk()->assertSee('Will you be there?')->assertSee("Can't go");
+    $this->get(route('events.show', $event))->assertOk()->assertSee("You can't make it")->assertSee("Can't go");
 });
 
 it('rejects unknown RSVP answers and guests', function () {

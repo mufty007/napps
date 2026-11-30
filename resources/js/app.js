@@ -4,6 +4,7 @@ import { registerAjax } from './ajax';
 import { registerCommunity } from './community';
 import { registerConfirm } from './confirm';
 import { connectEcho } from './echo';
+import { registerEvents } from './events';
 import { registerMotion } from './motion';
 import { registerNavigate } from './navigate';
 import { registerTabs } from './tabs';
@@ -19,6 +20,7 @@ registerAjax(Alpine);
 registerCommunity(Alpine);
 registerConfirm(Alpine);
 registerTabs(Alpine);
+registerEvents(Alpine);
 
 Alpine.start();
 registerNavigate();
