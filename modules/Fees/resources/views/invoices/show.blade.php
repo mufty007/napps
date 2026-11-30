@@ -40,22 +40,22 @@
 
             <x-ui.card :title="__('Charges')">
                 @if ($lines !== [])
-                    <ul class="divide-y divide-stone-100 text-sm">
+                    <ul class="divide-y divide-line text-sm">
                         @foreach ($lines as $line)
                             <li class="flex items-center justify-between gap-3 py-2.5">
-                                <span class="text-stone-700">{{ $line['name'] }}</span>
-                                <span class="font-semibold tabular text-stone-900">{{ Money::format($line['amount_kobo']) }}</span>
+                                <span class="text-ink">{{ $line['name'] }}</span>
+                                <span class="font-semibold tabular text-ink">{{ Money::format($line['amount_kobo']) }}</span>
                             </li>
                         @endforeach
                     </ul>
                 @endif
-                <dl class="@if ($lines !== []) mt-3 border-t border-stone-200 pt-3 @endif space-y-1.5 text-sm">
-                    <div class="flex justify-between gap-3"><dt class="text-stone-500">{{ __('Total') }}</dt><dd class="font-semibold tabular text-stone-900">{{ Money::format($invoice->total_kobo) }}</dd></div>
-                    <div class="flex justify-between gap-3"><dt class="text-stone-500">{{ __('Paid') }}</dt><dd class="font-semibold tabular text-emerald-700">{{ Money::format($invoice->paid_kobo) }}</dd></div>
-                    <div class="flex justify-between gap-3 text-base"><dt class="font-medium text-stone-800">{{ __('Balance') }}</dt><dd class="font-semibold tabular text-stone-900">{{ Money::format($invoice->balanceKobo()) }}</dd></div>
+                <dl class="@if ($lines !== []) mt-3 border-t border-line pt-3 @endif space-y-1.5 text-sm">
+                    <div class="flex justify-between gap-3"><dt class="text-muted">{{ __('Total') }}</dt><dd class="font-semibold tabular text-ink">{{ Money::format($invoice->total_kobo) }}</dd></div>
+                    <div class="flex justify-between gap-3"><dt class="text-muted">{{ __('Paid') }}</dt><dd class="font-semibold tabular text-naija-700">{{ Money::format($invoice->paid_kobo) }}</dd></div>
+                    <div class="flex justify-between gap-3 text-base"><dt class="font-medium text-ink">{{ __('Balance') }}</dt><dd class="font-semibold tabular text-ink">{{ Money::format($invoice->balanceKobo()) }}</dd></div>
                 </dl>
                 @if ($invoice->notes)
-                    <p class="mt-4 whitespace-pre-wrap rounded-xl bg-stone-50 p-3 text-sm text-stone-700 ring-1 ring-stone-200">{{ $invoice->notes }}</p>
+                    <p class="mt-4 whitespace-pre-wrap rounded-xl bg-canvas p-3 text-sm text-ink border border-line">{{ $invoice->notes }}</p>
                 @endif
             </x-ui.card>
 
@@ -75,11 +75,11 @@
                                 <td class="whitespace-nowrap tabular">{{ $payment->paid_at->format('j M Y') }}</td>
                                 <td>
                                     {{ $payment->method->label() }}
-                                    @if ($payment->recorder)<span class="block text-xs text-stone-500">{{ __('by :name', ['name' => $payment->recorder->name]) }}</span>@endif
-                                    @if (data_get($payment->meta, 'refund_due'))<span class="block text-xs font-semibold text-amber-700">{{ __(':amount to refund', ['amount' => Money::format((int) data_get($payment->meta, 'excess_kobo'))]) }}</span>@endif
+                                    @if ($payment->recorder)<span class="block text-xs text-muted">{{ __('by :name', ['name' => $payment->recorder->name]) }}</span>@endif
+                                    @if (data_get($payment->meta, 'refund_due'))<span class="block text-xs font-semibold text-gold">{{ __(':amount to refund', ['amount' => Money::format((int) data_get($payment->meta, 'excess_kobo'))]) }}</span>@endif
                                 </td>
                                 <td class="hidden max-w-[10rem] truncate sm:table-cell">{{ $payment->reference ?? '—' }}</td>
-                                <td class="whitespace-nowrap text-right font-semibold tabular text-stone-900">{{ Money::format($payment->amount_kobo) }}</td>
+                                <td class="whitespace-nowrap text-right font-semibold tabular text-ink">{{ Money::format($payment->amount_kobo) }}</td>
                             </tr>
                         @endforeach
                     </x-ui.table>
@@ -107,16 +107,16 @@
             <x-ui.side-panel :title="__('Parent')">
                 <dl class="space-y-3 text-sm">
                     <div>
-                        <dt class="text-stone-500">{{ __('Name') }}</dt>
-                        <dd class="mt-0.5 font-semibold text-stone-900">{{ $invoice->guardian_name ?? $invoice->guardian?->name ?? '—' }}</dd>
+                        <dt class="text-muted">{{ __('Name') }}</dt>
+                        <dd class="mt-0.5 font-semibold text-ink">{{ $invoice->guardian_name ?? $invoice->guardian?->name ?? '—' }}</dd>
                     </div>
                     <div>
-                        <dt class="text-stone-500">{{ __('Phone') }}</dt>
-                        <dd class="mt-0.5 font-semibold text-stone-900">{{ $invoice->guardian_phone ? \App\Support\PhoneNumber::format($invoice->guardian_phone) : '—' }}</dd>
+                        <dt class="text-muted">{{ __('Phone') }}</dt>
+                        <dd class="mt-0.5 font-semibold text-ink">{{ $invoice->guardian_phone ? \App\Support\PhoneNumber::format($invoice->guardian_phone) : '—' }}</dd>
                     </div>
                     <div>
-                        <dt class="text-stone-500">{{ __('Online payment') }}</dt>
-                        <dd class="mt-0.5 font-semibold text-stone-900">{{ $invoice->guardian ? __('Parent account linked') : __('Not linked: parent must be enrolled by their chapter') }}</dd>
+                        <dt class="text-muted">{{ __('Online payment') }}</dt>
+                        <dd class="mt-0.5 font-semibold text-ink">{{ $invoice->guardian ? __('Parent account linked') : __('Not linked: parent must be enrolled by their chapter') }}</dd>
                     </div>
                 </dl>
             </x-ui.side-panel>
@@ -130,21 +130,21 @@
                                 <x-ui.button type="submit" variant="secondary" icon="bell-ring" class="w-full" :disabled="! $remindersAllowed">{{ __('Send reminder now') }}</x-ui.button>
                             </form>
                             @unless ($remindersAllowed)
-                                <p class="text-xs text-stone-500">{{ __('This parent did not consent to SMS reminders.') }}</p>
+                                <p class="text-xs text-muted">{{ __('This parent did not consent to SMS reminders.') }}</p>
                             @endunless
                         @endif
 
                         @if ($canEscalate)
-                            <form method="POST" action="{{ route('fees.invoices.escalate', $invoice) }}" onsubmit="return confirm('{{ __('Open a debt claim for the balance?') }}')">
+                            <form method="POST" action="{{ route('fees.invoices.escalate', $invoice) }}" data-confirm="{{ __('Open a debt claim for the balance?') }}" data-confirm-action="{{ __('Open claim') }}" data-confirm-tone="brand">
                                 @csrf
                                 <x-ui.button type="submit" variant="danger" icon="scale" class="w-full">{{ __('Escalate to a claim') }}</x-ui.button>
                             </form>
                         @elseif ($invoice->isEscalated())
-                            <p class="flex items-center gap-2 text-sm text-stone-700"><x-ui.icon name="scale" class="size-4" /> {{ __('Claim :ref', ['ref' => $invoice->claim_reference]) }}</p>
+                            <p class="flex items-center gap-2 text-sm text-ink"><x-ui.icon name="scale" class="size-4" /> {{ __('Claim :ref', ['ref' => $invoice->claim_reference]) }}</p>
                         @endif
 
                         @if ($invoice->paid_kobo === 0 && $invoice->status !== \Modules\Fees\Enums\InvoiceStatus::Void)
-                            <form method="POST" action="{{ route('fees.invoices.void', $invoice) }}" onsubmit="return confirm('{{ __('Void this invoice? The family will no longer owe it.') }}')">
+                            <form method="POST" action="{{ route('fees.invoices.void', $invoice) }}" data-confirm="{{ __('Void this invoice? The family will no longer owe it.') }}" data-confirm-action="{{ __('Void invoice') }}" data-confirm-tone="danger">
                                 @csrf
                                 <x-ui.button type="submit" variant="ghost" icon="ban" class="w-full">{{ __('Void invoice') }}</x-ui.button>
                             </form>
@@ -155,13 +155,13 @@
 
             <x-ui.side-panel :title="__('Reminders sent')">
                 @if ($invoice->reminders->isEmpty())
-                    <p class="text-sm text-stone-500">{{ __('No reminders yet. They go out before the due date, on it, and 7, 14 and 30 days after.') }}</p>
+                    <p class="text-sm text-muted">{{ __('No reminders yet. They go out before the due date, on it, and 7, 14 and 30 days after.') }}</p>
                 @else
                     <ul class="space-y-2 text-sm">
                         @foreach ($invoice->reminders as $reminder)
                             <li class="flex items-center justify-between gap-3">
-                                <span class="text-stone-700">{{ $reminder->kind->label() }}</span>
-                                <span class="tabular text-stone-500">{{ $reminder->sent_at->format('j M, g:ia') }}</span>
+                                <span class="text-ink">{{ $reminder->kind->label() }}</span>
+                                <span class="tabular text-muted">{{ $reminder->sent_at->format('j M, g:ia') }}</span>
                             </li>
                         @endforeach
                     </ul>

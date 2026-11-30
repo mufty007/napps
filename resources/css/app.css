@@ -7,14 +7,16 @@
 @source '../../modules/**/*.blade.php';
 
 /*
- * NAPPS brand tokens from the official seal: Nigeria green + gold/amber.
+ * NAPPS design tokens — Taaleem product language with Nigeria green + seal gold.
  */
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    --font-sans: 'Outfit', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 
-    --color-brand-50: #eef8f2;
-    --color-brand-100: #d5f0e0;
+    /* Primary — NAPPS green. Use brand-600/700 for text on light backgrounds. */
+    --color-brand: #008840;
+    --color-brand-50: color-mix(in oklch, #008840 10%, white);
+    --color-brand-100: color-mix(in oklch, #008840 20%, white);
     --color-brand-200: #ade1c3;
     --color-brand-300: #78cba0;
     --color-brand-400: #3fad78;
@@ -25,36 +27,122 @@
     --color-brand-900: #064725;
     --color-brand-950: #022814;
 
+    /* Seal gold — highlights only, not primary CTAs */
     --color-accent-100: #fdf3d4;
     --color-accent-300: #f5d56a;
     --color-accent-400: #eebb2e;
     --color-accent-500: #d4a017;
     --color-accent-600: #b07d0c;
 
-    --ease-snappy: cubic-bezier(0.2, 0.8, 0.2, 1);
+    /* Near-black navy — headings, dark panels, default primary buttons */
+    --color-ink: #101828;
+    --color-ink-800: #1a2436;
+    --color-ink-700: #243049;
+    --color-ink-600: #2a3650;
+    --color-ink-300: #c3c9d8;
+    --color-ink-200: #e3e7f0;
 
-    /* Flat UI: surfaces use hairline borders, not drop shadows. Overlays
-       (menus, dialogs, toasts) keep shadow-lg / shadow-xl. */
-    --shadow-xs: 0 0 #0000;
-    --shadow-sm: 0 0 #0000;
-    --shadow-md: 0 0 #0000;
+    /* Surfaces — neutral, almost-white greys; green is kept for accents */
+    --color-canvas: #f7f8fa;
+    --color-surface: #fbfbfc;
+    --color-chip: #f0f2f5;
+    --color-line: #e4e7ec;
+    --color-muted: #566074;
+    --color-placeholder: #7a8296;
+
+    /* Sidebar — deep NAPPS green with white text */
+    --color-forest: #053a20;
+    --color-forest-800: #0a4a2b;
+    --color-forest-700: #11583a;
+
+    /* Semantic accents */
+    --color-naija: #0b7a4b;
+    --color-naija-700: #0b6b42;
+    --color-naija-50: #ddf3e8;
+
+    --color-gold: #7a5600;
+    --color-gold-50: #fff1cc;
+    --color-gold-200: #ffe7a8;
+
+    --color-sky: #2b5592;
+    --color-sky-50: #e3ecf9;
+    --color-sky-100: #d5e8ff;
+
+    --color-danger: #b42318;
+    --color-danger-50: #ffe3e0;
+
+    --radius-xl: 0.875rem;
+    --radius-2xl: 1.125rem;
+    --radius-3xl: 1.5rem;
+    --radius-4xl: 2.25rem;
+
+    --shadow-float: 0 18px 40px -16px rgb(16 24 40 / 0.28);
+    --shadow-card: 0 10px 30px -12px rgb(16 24 40 / 0.14);
+    --shadow-panel: 0 30px 60px -20px rgb(16 24 40 / 0.22);
+
+    --tracking-tightest: -0.04em;
+    --tracking-kicker: 0.14em;
+
+    --ease-snappy: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 @layer base {
     html {
+        -webkit-font-smoothing: antialiased;
         -webkit-tap-highlight-color: transparent;
+        scroll-behavior: smooth;
+        scroll-padding-top: 5rem;
     }
 
     body {
-        @apply bg-stone-50 text-stone-900 antialiased;
+        @apply bg-canvas text-ink font-sans antialiased;
+    }
+
+    ::placeholder {
+        color: var(--color-placeholder);
     }
 
     :focus-visible {
-        @apply outline-2 outline-offset-2 outline-brand-600;
+        outline: 2px solid var(--color-brand-600);
+        outline-offset: 2px;
     }
 
     [x-cloak] {
         display: none !important;
+    }
+
+    /*
+     * Grids get one shrinkable column by default. Without it a bare `grid`
+     * sizes its implicit column to the content and long names push past 360px.
+     */
+    .grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@layer components {
+    .kicker {
+        @apply text-[13px] font-semibold uppercase tracking-kicker text-brand-600;
+    }
+
+    .display-2 {
+        @apply m-0 text-[clamp(34px,4.6vw,56px)] leading-[1.05] font-bold tracking-[-0.035em] text-balance;
+    }
+
+    .field {
+        @apply block w-full rounded-xl border border-line bg-canvas px-3.5 py-3 text-base text-ink transition focus:border-brand-600 focus:bg-white focus:ring-2 focus:ring-brand-100 focus:outline-none;
+    }
+
+    .field-error {
+        @apply border-danger focus:border-danger focus:ring-danger-50;
+    }
+
+    .surface-card {
+        @apply rounded-2xl border border-line bg-white;
+    }
+
+    .surface-panel {
+        @apply rounded-3xl border border-line bg-white shadow-panel;
     }
 }
 
@@ -63,10 +151,7 @@
 }
 
 /*
- * Slim scrollbars: a thin rounded thumb, no arrow buttons, no track.
- * Chromium/Safari use the ::-webkit-scrollbar parts (setting the standard
- * scrollbar-* properties would switch Chrome back to native arrows), Firefox
- * uses the standard properties. `scrollbar-dark` is the green-sidebar variant.
+ * Slim scrollbars: thin rounded thumb, no arrow buttons, no track.
  */
 @layer base {
     ::-webkit-scrollbar {
@@ -84,18 +169,18 @@
     ::-webkit-scrollbar-thumb {
         border: 3px solid transparent;
         border-radius: 9999px;
-        background-color: rgb(120 113 108 / 0.35);
+        background-color: rgb(86 96 116 / 0.35);
         background-clip: padding-box;
     }
 
     ::-webkit-scrollbar-thumb:hover {
-        background-color: rgb(87 83 78 / 0.6);
+        background-color: rgb(86 96 116 / 0.55);
     }
 
     @supports not selector(::-webkit-scrollbar) {
         * {
             scrollbar-width: thin;
-            scrollbar-color: rgb(120 113 108 / 0.35) transparent;
+            scrollbar-color: rgb(86 96 116 / 0.35) transparent;
         }
     }
 }
@@ -132,12 +217,15 @@
     }
 }
 
-/* Bottom bar sits above the iOS/Android gesture area. */
 @utility pb-safe {
     padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
 }
 
 @media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
     *,
     ::before,
     ::after {
@@ -148,14 +236,17 @@
     }
 }
 
-/*
- * Grids get one shrinkable column by default. Without it a bare `grid`
- * (e.g. `grid lg:grid-cols-[1fr_20rem]` on phones) sizes its implicit column
- * to the content, so long names or selects push the page past 360px.
- * Any grid-cols-* utility still wins: utilities come after base.
- */
-@layer base {
-    .grid {
-        grid-template-columns: minmax(0, 1fr);
+@media print {
+    html {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    body {
+        background: white !important;
+    }
+
+    .no-print {
+        display: none !important;
     }
 }

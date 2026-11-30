@@ -1,5 +1,5 @@
 <x-layouts.app :title="$group->name">
-    <a href="{{ route('community.groups.index') }}" class="mb-2 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-brand-700 hover:text-brand-800">
+    <a href="{{ route('community.groups.index') }}" class="mb-2 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-brand-700 hover:text-ink">
         <x-ui.icon name="arrow-left" size="size-4" /> {{ __('Groups') }}
     </a>
     <x-ui.page-header :eyebrow="$group->typeLabel().' · '.$group->privacyLabel()" :title="$group->name" :description="$group->description">
@@ -22,11 +22,10 @@
     @if (! $canSee)
         <x-ui.card><x-ui.empty-state icon="lock" :title="__('Members only')" :description="__('Ask to join. A group admin will review your request.')" /></x-ui.card>
     @else
-        <nav class="mb-6 flex gap-1 rounded-2xl bg-stone-100 p-1" aria-label="{{ __('Group') }}">
-            @foreach (['posts' => __('Posts'), 'members' => __('Members :count', ['count' => $group->active_members_count])] as $value => $label)
-                <a href="{{ route('community.groups.show', [$group, 'tab' => $value === 'posts' ? null : $value]) }}" @class(['flex min-h-11 flex-1 items-center justify-center rounded-xl px-3 text-sm font-semibold sm:flex-none', 'bg-white text-brand-800 shadow-sm' => $tab === $value, 'text-stone-600' => $tab !== $value]) @if ($tab === $value) aria-current="page" @endif>{{ $label }}</a>
-            @endforeach
-        </nav>
+        <x-ui.status-tabs variant="segmented" class="mb-6" :label="__('Group')" :active="$tab" :tabs="[
+            'posts' => ['label' => __('Posts'), 'icon' => 'newspaper', 'href' => route('community.groups.show', $group)],
+            'members' => ['label' => __('Members'), 'icon' => 'users', 'count' => $group->active_members_count, 'href' => route('community.groups.show', [$group, 'tab' => 'members'])],
+        ]" />
 
         @if ($tab === 'posts')
             <div class="mx-auto max-w-3xl space-y-4">
@@ -35,7 +34,7 @@
                         <form method="POST" action="{{ route('community.feed.store') }}" class="flex items-end gap-2">@csrf
                             <input type="hidden" name="space_id" value="{{ $group->id }}">
                             <label for="group-post" class="sr-only">{{ __('Write a post') }}</label>
-                            <textarea id="group-post" name="body" rows="2" required minlength="2" class="block min-w-0 flex-1 rounded-xl border-0 py-2.5 text-base shadow-sm ring-1 ring-inset ring-stone-300 focus:ring-2 focus:ring-inset focus:ring-brand-600 sm:text-sm" placeholder="{{ __('Post to :group…', ['group' => $group->name]) }}"></textarea>
+                            <textarea id="group-post" name="body" rows="2" required minlength="2" class="block min-w-0 flex-1 rounded-xl border-0 py-2.5 text-base shadow-sm border border-line focus:ring-2 focus:ring-inset focus:ring-brand-600 sm:text-sm" placeholder="{{ __('Post to :group…', ['group' => $group->name]) }}"></textarea>
                             <x-ui.button type="submit" icon="send" class="shrink-0"><span class="sr-only sm:not-sr-only">{{ __('Post') }}</span></x-ui.button>
                         </form>
                     </x-ui.card>
@@ -52,10 +51,10 @@
                 <div class="space-y-6">
                     @if ($pending->isNotEmpty())
                         <x-ui.card :title="__('Asking to join')" :padding="false">
-                            <ul class="divide-y divide-stone-100">
+                            <ul class="divide-y divide-line">
                                 @foreach ($pending as $member)
                                     <li class="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
-                                        <span class="flex items-center gap-3"><x-ui.avatar :user="$member" /><span class="font-medium text-stone-900">{{ $member->name }}</span></span>
+                                        <span class="flex items-center gap-3"><x-ui.avatar :user="$member" /><span class="font-medium text-ink">{{ $member->name }}</span></span>
                                         <span class="flex gap-2">
                                             <form method="POST" action="{{ route('community.groups.respond', [$group, $member]) }}">@csrf<input type="hidden" name="decision" value="approve"><x-ui.button type="submit" size="sm">{{ __('Approve') }}</x-ui.button></form>
                                             <form method="POST" action="{{ route('community.groups.respond', [$group, $member]) }}">@csrf<input type="hidden" name="decision" value="decline"><x-ui.button type="submit" size="sm" variant="ghost">{{ __('Decline') }}</x-ui.button></form>
@@ -67,12 +66,12 @@
                     @endif
 
                     <x-ui.card :title="__('Members')" :padding="false">
-                        <ul class="divide-y divide-stone-100">
+                        <ul class="divide-y divide-line">
                             @foreach ($members as $member)
                                 <li class="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
                                     <span class="flex min-w-0 items-center gap-3">
                                         <x-ui.avatar :user="$member" />
-                                        <span class="min-w-0"><span class="block truncate font-medium text-stone-900">{{ $member->name }}</span><span class="block truncate text-xs text-stone-500">{{ $directory->badgeFor($member) }}</span></span>
+                                        <span class="min-w-0"><span class="block truncate font-medium text-ink">{{ $member->name }}</span><span class="block truncate text-xs text-muted">{{ $directory->badgeFor($member) }}</span></span>
                                         @if ($member->pivot->role === 'admin')<x-ui.badge tone="brand">{{ __('Admin') }}</x-ui.badge>@endif
                                     </span>
                                     @if ($isAdmin && ! $member->is(auth()->user()))
@@ -80,7 +79,7 @@
                                             @if ($member->pivot->role !== 'admin')
                                                 <form method="POST" action="{{ route('community.groups.admin', [$group, $member]) }}">@csrf<x-ui.button type="submit" size="sm" variant="ghost">{{ __('Make admin') }}</x-ui.button></form>
                                             @endif
-                                            <form method="POST" action="{{ route('community.groups.remove', [$group, $member]) }}">@csrf @method('DELETE')<x-ui.button type="submit" size="sm" variant="ghost" class="text-red-700">{{ __('Remove') }}</x-ui.button></form>
+                                            <form method="POST" action="{{ route('community.groups.remove', [$group, $member]) }}">@csrf @method('DELETE')<x-ui.button type="submit" size="sm" variant="ghost" class="text-danger">{{ __('Remove') }}</x-ui.button></form>
                                         </span>
                                     @endif
                                 </li>
@@ -99,13 +98,13 @@
                         <ul class="mt-3 space-y-1">
                             @foreach ($candidates as $person)
                                 <li class="flex items-center justify-between gap-2">
-                                    <span class="min-w-0 truncate text-sm font-medium text-stone-900">{{ $person->name }}</span>
+                                    <span class="min-w-0 truncate text-sm font-medium text-ink">{{ $person->name }}</span>
                                     <form method="POST" action="{{ route('community.groups.invite', $group) }}">@csrf<input type="hidden" name="user_id" value="{{ $person->id }}"><x-ui.button type="submit" size="sm" variant="secondary">{{ __('Invite') }}</x-ui.button></form>
                                 </li>
                             @endforeach
                         </ul>
                         @if ($invited->isNotEmpty())
-                            <p class="mt-4 text-sm text-stone-500">{{ __('Invited: :names', ['names' => $invited->pluck('name')->join(', ')]) }}</p>
+                            <p class="mt-4 text-sm text-muted">{{ __('Invited: :names', ['names' => $invited->pluck('name')->join(', ')]) }}</p>
                         @endif
                     </x-ui.card>
                 @endif

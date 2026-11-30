@@ -16,7 +16,7 @@
 
         <x-ui.card>
             @if ($fields === [])
-                <p class="text-sm text-stone-500">{{ __('This document has no fields to fill in. Download it as it is.') }}</p>
+                <p class="text-sm text-muted">{{ __('This document has no fields to fill in. Download it as it is.') }}</p>
             @else
                 <div class="grid gap-5 sm:grid-cols-2">
                     @foreach ($fields as $key => $field)
@@ -27,11 +27,11 @@
 
                         @if ($field['type'] === 'textarea')
                             <div class="space-y-1.5 sm:col-span-2">
-                                <label for="{{ $key }}" class="block text-sm font-medium text-stone-800">{{ $field['label'] }}</label>
+                                <label for="{{ $key }}" class="block text-sm font-medium text-ink">{{ $field['label'] }}</label>
                                 <textarea id="{{ $key }}" name="{{ $key }}" rows="3"
                                     @if ($error) aria-invalid="true" aria-describedby="{{ $key }}-error" @endif
-                                    class="block w-full rounded-xl border-0 py-2.5 px-3.5 text-base text-stone-900 shadow-sm ring-1 ring-inset focus:ring-2 focus:ring-inset sm:text-sm {{ $error ? 'ring-red-400 focus:ring-red-600' : 'ring-stone-300 focus:ring-brand-600' }}">{{ old($key, $value) }}</textarea>
-                                @if ($error) <p id="{{ $key }}-error" class="text-sm font-medium text-red-700">{{ $error }}</p> @endif
+                                    class="block w-full rounded-xl border-0 py-2.5 px-3.5 text-base text-ink border border-line ring-inset focus:ring-2 focus:ring-inset sm:text-sm {{ $error ? 'ring-red-400 focus:ring-red-600' : 'ring-line focus:ring-brand-600' }}">{{ old($key, $value) }}</textarea>
+                                @if ($error) <p id="{{ $key }}-error" class="text-sm font-medium text-danger">{{ $error }}</p> @endif
                             </div>
                         @elseif ($field['type'] === 'money')
                             <x-ui.input :name="$key" :label="$field['label']" :value="$value" prefix="₦" inputmode="decimal" autocomplete="off" :hint="__('Amount in naira, e.g. 25000')" />

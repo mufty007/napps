@@ -3,6 +3,8 @@
  * Forms still work without JS — callers should fall back to form.submit().
  */
 
+import { visit } from './navigate';
+
 export const csrf = () => document.querySelector('meta[name="csrf-token"]')?.content ?? '';
 
 export async function ajax(url, options = {}) {
@@ -52,12 +54,16 @@ export function registerAjax(Alpine) {
                     method: (form.method || 'POST').toUpperCase(),
                     body: new FormData(form),
                 });
+                document.dispatchEvent(new CustomEvent('napps:changed'));
                 if (opts.onSuccess) opts.onSuccess.call(this, data, form);
-                else if (data.redirect) window.location = data.redirect;
-                else if (data.reload) window.location.reload();
+                else if (data.redirect) await visit(data.redirect);
+                // Re-render the page in place (keeps the scroll and shows the flash toast).
+                else if (data.reload) await visit(window.location.href, { history: 'replace', keepScroll: true });
                 else if (data.status && window.toast) window.toast(data.status);
-            } catch {
-                form.submit();
+            } catch (error) {
+                // A refused action (422) is explained in a toast; anything else posts the ordinary way.
+                if (error?.status === 422 && window.toast) window.toast(error.message, 'danger');
+                else form.submit();
             } finally {
                 this.busy = false;
             }
@@ -78,8 +84,13 @@ export function registerAjax(Alpine) {
                     const next = wrap.firstElementChild ?? wrap;
                     target.replaceWith(next);
                 }
-                if (opts.pushState !== false && window.history?.replaceState) {
-                    window.history.replaceState({}, '', url);
+                // A real history entry, so Back returns to the previous tab/filter (navigate.js restores it).
+                // Typing in a search box replaces the entry instead of adding one per keystroke.
+                if (opts.pushState !== false && window.history?.pushState && url !== window.location.href) {
+                    const typing = document.activeElement?.matches?.('input[type="search"], input[type="text"]');
+                    window.history.replaceState({ ...(window.history.state ?? {}), napps: true, scroll: window.scrollY }, '');
+                    window.history[typing ? 'replaceState' : 'pushState']({ napps: true, scroll: window.scrollY }, '', url);
+                    document.dispatchEvent(new CustomEvent('napps:displayed'));
                 }
             } catch {
                 window.location = url;
@@ -113,6 +124,7 @@ export function registerAjax(Alpine) {
                         document.createRange().createContextualFragment(data.html).firstElementChild,
                     );
                 }
+                document.dispatchEvent(new CustomEvent('napps:changed'));
                 if (data.status && window.toast) window.toast(data.status);
                 if (data.remove) document.querySelector(data.remove)?.remove();
                 this.$dispatch('ajax-toggled', data);

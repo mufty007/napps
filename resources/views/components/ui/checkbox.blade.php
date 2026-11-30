@@ -12,11 +12,11 @@
             type="checkbox"
             value="{{ $value }}"
             @checked(old($name, $checked))
-            {{ $attributes->except('class')->class('mt-0.5 size-5 rounded-md border-stone-300 text-brand-700 focus:ring-brand-600') }}
+            {{ $attributes->except('class')->class('mt-0.5 size-5 rounded-md border-line text-brand-600 focus:ring-brand-600') }}
         />
-        <span class="text-sm text-stone-700">{{ $label }}</span>
+        <span class="text-sm text-ink">{{ $label }}</span>
     </label>
     @if ($error)
-        <p class="text-sm font-medium text-red-700">{{ $error }}</p>
+        <p class="text-sm font-medium text-danger">{{ $error }}</p>
     @endif
 </div>

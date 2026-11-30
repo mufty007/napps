@@ -47,11 +47,11 @@
             <x-ui.card :title="__('Status')">
                 <dl class="space-y-3 text-sm">
                     <div class="flex items-center justify-between gap-3">
-                        <dt class="text-stone-500">{{ __('Version') }}</dt>
-                        <dd class="font-semibold tabular text-stone-900">{{ $template->version }}</dd>
+                        <dt class="text-muted">{{ __('Version') }}</dt>
+                        <dd class="font-semibold tabular text-ink">{{ $template->version }}</dd>
                     </div>
                     <div class="flex items-center justify-between gap-3">
-                        <dt class="text-stone-500">{{ __('Library') }}</dt>
+                        <dt class="text-muted">{{ __('Library') }}</dt>
                         <dd>
                             @if ($template->isPublished())
                                 <x-ui.badge tone="success" dot>{{ __('Published') }}</x-ui.badge>
@@ -61,7 +61,7 @@
                         </dd>
                     </div>
                     <div class="flex items-center justify-between gap-3">
-                        <dt class="text-stone-500">{{ __('Legal review') }}</dt>
+                        <dt class="text-muted">{{ __('Legal review') }}</dt>
                         <dd>
                             @if ($template->isReviewed())
                                 <x-ui.badge tone="success" dot>{{ __('Reviewed') }}</x-ui.badge>
@@ -71,14 +71,14 @@
                         </dd>
                     </div>
                     @if ($template->isReviewed())
-                        <p class="text-xs text-stone-500">
+                        <p class="text-xs text-muted">
                             {{ __('Reviewed :date by :name', ['date' => $template->legally_reviewed_at->format('j M Y'), 'name' => $template->reviewer?->name ?? __('the secretariat')]) }}
                         </p>
                     @endif
                 </dl>
 
                 @if ($canPublish)
-                    <div class="mt-5 flex flex-col gap-2 border-t border-stone-100 pt-5">
+                    <div class="mt-5 flex flex-col gap-2 border-t border-line pt-5">
                         @if ($template->isReviewed())
                             <form method="POST" action="{{ route('templates.review', $template) }}">
                                 @csrf
@@ -105,13 +105,13 @@
 
             <x-ui.card :title="__('Fields to fill in')">
                 @if ($fields === [])
-                    <p class="text-sm text-stone-500">{{ __('This document has no fields to fill in.') }}</p>
+                    <p class="text-sm text-muted">{{ __('This document has no fields to fill in.') }}</p>
                 @else
                     <ul class="space-y-2 text-sm">
                         @foreach ($fields as $key => $field)
                             <li class="flex items-center justify-between gap-3">
-                                <span class="text-stone-800">{{ $field['label'] }}</span>
-                                <code class="rounded bg-stone-100 px-1.5 py-0.5 text-xs text-stone-600">&#123;&#123;{{ $key }}&#125;&#125;</code>
+                                <span class="text-ink">{{ $field['label'] }}</span>
+                                <code class="rounded bg-chip px-1.5 py-0.5 text-xs text-muted">&#123;&#123;{{ $key }}&#125;&#125;</code>
                             </li>
                         @endforeach
                     </ul>

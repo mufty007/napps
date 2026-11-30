@@ -32,22 +32,14 @@ class ChatController extends Controller
     {
         $user = $request->user();
 
-        $conversations = Conversation::query()
-            ->whereHas('members', fn ($q) => $q->where('users.id', $user->id))
-            ->with(['members', 'space', 'messages' => fn ($q) => $q->with('sender')->latest('id')->limit(1)])
-            ->latest('updated_at')
-            ->get();
-
         return view('community::chat.index', [
-            'conversations' => $conversations,
-            'unread' => $this->unreadCounts($user, $conversations),
-            'channels' => $directory->forViewer()->filter(fn (Space $s) => in_array($s->type, ['chapter', 'committee'], true))->values(),
+            ...$this->sidebar($request, $directory),
             'search' => trim((string) $request->query('find')),
             'people' => $directory->searchMembers((string) $request->query('find'), $user),
         ]);
     }
 
-    public function show(Request $request, Conversation $conversation, NotificationPreferences $preferences): View
+    public function show(Request $request, Conversation $conversation, NotificationPreferences $preferences, SpaceDirectory $directory): View
     {
         $user = $request->user();
         $this->authorizeMember($conversation, $user);
@@ -65,6 +57,7 @@ class ChatController extends Controller
         $this->markRead($conversation, $user, (int) $conversation->messages()->max('id'));
 
         return view('community::chat.show', [
+            ...$this->sidebar($request, $directory),
             'conversation' => $conversation->load('members', 'space'),
             'messages' => $messages,
             'hasEarlier' => $messages->isNotEmpty() && $conversation->messages()->where('id', '<', $messages->first()->id)->exists(),
@@ -224,6 +217,34 @@ class ChatController extends Controller
             'Cache-Control' => 'private, max-age=604800, immutable',
             'X-Content-Type-Options' => 'nosniff',
         ]);
+    }
+
+    /**
+     * The Slack-style conversation list beside every chat screen: channels,
+     * groups and direct messages, with unread counts, plus chapter and
+     * committee channels the person can open but has not joined yet.
+     *
+     * @return array{conversations: Collection<int, Conversation>, unread: array<int, int>, channels: Collection<int, Space>}
+     */
+    private function sidebar(Request $request, SpaceDirectory $directory): array
+    {
+        $user = $request->user();
+
+        $conversations = Conversation::query()
+            ->whereHas('members', fn ($q) => $q->where('users.id', $user->id))
+            ->with(['members', 'space', 'messages' => fn ($q) => $q->with('sender')->latest('id')->limit(1)])
+            ->latest('updated_at')
+            ->get();
+
+        $joinedSpaces = $conversations->where('type', 'channel')->pluck('space_id')->filter()->all();
+
+        return [
+            'conversations' => $conversations,
+            'unread' => $this->unreadCounts($user, $conversations),
+            'channels' => $directory->forViewer()
+                ->filter(fn (Space $s) => in_array($s->type, ['chapter', 'committee'], true) && ! in_array($s->id, $joinedSpaces, true))
+                ->values(),
+        ];
     }
 
     private function authorizeMember(Conversation $conversation, User $user): void

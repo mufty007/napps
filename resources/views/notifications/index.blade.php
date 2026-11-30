@@ -29,8 +29,8 @@
                 @method('PUT')
                 @foreach ($categories as $key => $category)
                     <fieldset>
-                        <legend class="text-sm font-semibold text-stone-900">{{ __($category['label']) }}</legend>
-                        <p class="text-sm text-stone-500">{{ __($category['description']) }}</p>
+                        <legend class="text-sm font-semibold text-ink">{{ __($category['label']) }}</legend>
+                        <p class="text-sm text-muted">{{ __($category['description']) }}</p>
                         <div class="mt-1 flex flex-wrap gap-x-5">
                             <x-ui.checkbox :name="'channels['.$key.'][sms]'" :id="'pref-'.$key.'-sms'" :label="__('SMS')" :checked="$preferences->wants($user, $key, 'sms')" />
                             @if ($user->email)
@@ -40,8 +40,8 @@
                     </fieldset>
                 @endforeach
 
-                <fieldset class="border-t border-stone-100 pt-4">
-                    <legend class="text-sm font-semibold text-stone-900">{{ __('Chat privacy') }}</legend>
+                <fieldset class="border-t border-line pt-4">
+                    <legend class="text-sm font-semibold text-ink">{{ __('Chat privacy') }}</legend>
                     <x-ui.checkbox name="settings[read_receipts]" id="pref-read-receipts" :label="__('Let people see when I have read their messages')" :checked="$preferences->setting($user, 'read_receipts', true)" />
                     <x-ui.checkbox name="settings[typing]" id="pref-typing" :label="__('Show when I am typing')" :checked="$preferences->setting($user, 'typing', true)" />
                 </fieldset>

@@ -149,6 +149,11 @@ class SurveysDemoSeeder extends Seeder
             'Al-Ihsan Model Academy' => [640, 28, 'Parents pay late', 3, 'Debt recovery and legal help', 'We rent it', 4, 'Help us follow up on defaulting parents faster.'],
             'Daura Model International School' => [520, 22, 'Tracking who has paid', 4, 'Bursar and records training', 'We own it', 3, ''],
             'Kano Capital International School' => [910, 41, 'Parents pay in part only', 2, 'Teacher training and certification', 'We own it', 5, 'Run more training days outside Kano city.'],
+            'Tarauni Heritage Academy' => [455, 24, 'Parents pay late', 3, 'Group buying for books and supplies', 'We rent it', 3, 'Publish fee templates we can reuse.'],
+            'Ungogo Bright Future Academy' => [510, 30, 'Parents transfer pupils with unpaid fees', 4, 'Debt recovery and legal help', 'We rent it', 2, 'Make the debtor check easier to explain to parents.'],
+            'Kaduna Hillcrest Schools' => [780, 36, 'Tracking who has paid', 2, 'Teacher training and certification', 'We own it', 5, 'Add Kaduna-specific circulars to the feed.'],
+            'Barnawa Prestige Academy' => [460, 21, 'Parents pay in part only', 3, 'Lobbying on taxes and levies', 'Part owned, part rented', 4, ''],
+            'Mai\'adua Pinnacle Academy' => [260, 14, 'Parents pay late', 5, 'Bursar and records training', 'We rent it', 3, 'More Hausa SMS templates.'],
         ];
 
         $questions = $survey->questions()->get()->values();

@@ -18,24 +18,24 @@
             <x-ui.card :title="__('School profile')" x-reveal>
                 <dl class="grid gap-x-6 gap-y-4 text-sm sm:grid-cols-2">
                     <div>
-                        <dt class="text-stone-500">{{ __('Membership number') }}</dt>
-                        <dd class="mt-0.5 font-semibold text-stone-900">{{ $school->membership_number ?? __('Issued on approval') }}</dd>
+                        <dt class="text-muted">{{ __('Membership number') }}</dt>
+                        <dd class="mt-0.5 font-semibold text-ink">{{ $school->membership_number ?? __('Issued on approval') }}</dd>
                     </div>
                     <div>
-                        <dt class="text-stone-500">{{ __('Chapter') }}</dt>
-                        <dd class="mt-0.5 font-semibold text-stone-900">{{ $school->chapter?->name }}, {{ $school->state?->name }}</dd>
+                        <dt class="text-muted">{{ __('Chapter') }}</dt>
+                        <dd class="mt-0.5 font-semibold text-ink">{{ $school->chapter?->name }}, {{ $school->state?->name }}</dd>
                     </div>
                     <div>
-                        <dt class="text-stone-500">{{ __('Levels') }}</dt>
-                        <dd class="mt-0.5 font-semibold capitalize text-stone-900">{{ collect($school->levels)->implode(', ') ?: '—' }}</dd>
+                        <dt class="text-muted">{{ __('Levels') }}</dt>
+                        <dd class="mt-0.5 font-semibold capitalize text-ink">{{ collect($school->levels)->implode(', ') ?: '—' }}</dd>
                     </div>
                     <div>
-                        <dt class="text-stone-500">{{ __('Pupils') }}</dt>
-                        <dd class="mt-0.5 font-semibold text-stone-900 tabular">{{ $school->pupil_count !== null ? number_format($school->pupil_count) : '—' }}</dd>
+                        <dt class="text-muted">{{ __('Pupils') }}</dt>
+                        <dd class="mt-0.5 font-semibold text-ink tabular">{{ $school->pupil_count !== null ? number_format($school->pupil_count) : '—' }}</dd>
                     </div>
                     <div class="sm:col-span-2">
-                        <dt class="text-stone-500">{{ __('Address') }}</dt>
-                        <dd class="mt-0.5 font-semibold text-stone-900">{{ $school->address ?? '—' }}</dd>
+                        <dt class="text-muted">{{ __('Address') }}</dt>
+                        <dd class="mt-0.5 font-semibold text-ink">{{ $school->address ?? '—' }}</dd>
                     </div>
                 </dl>
             </x-ui.card>

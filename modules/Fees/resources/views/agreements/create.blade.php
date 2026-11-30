@@ -57,7 +57,7 @@
             </form>
 
             <x-ui.side-panel :title="__('The agreement')">
-                <ol class="space-y-3 text-sm text-stone-700">
+                <ol class="space-y-3 text-sm text-ink">
                     @foreach ($clauses as $i => $clause)
                         <li class="flex gap-3"><span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-brand-700 text-xs font-bold text-white">{{ $i + 1 }}</span><span>{{ $clause }}</span></li>
                     @endforeach

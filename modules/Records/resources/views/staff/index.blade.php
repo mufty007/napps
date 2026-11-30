@@ -32,7 +32,7 @@
         </x-ui.card>
     @else
         <x-ui.table>
-            <x-slot:toolbar><span class="font-semibold text-stone-900">{{ trans_choice(':count person|:count people', $members->total()) }}</span></x-slot:toolbar>
+            <x-slot:toolbar><span class="font-semibold text-ink">{{ trans_choice(':count person|:count people', $members->total()) }}</span></x-slot:toolbar>
             <x-slot:head>
                 <th scope="col">{{ __('Name') }}</th>
                 <th scope="col">{{ __('Role') }}</th>
@@ -46,7 +46,7 @@
             </x-slot:head>
             @foreach ($members as $member)
                 <tr>
-                    <td class="max-w-[14rem] font-medium text-stone-900"><span class="block truncate">{{ $member->name }}</span></td>
+                    <td class="max-w-[14rem] font-medium text-ink"><span class="block truncate">{{ $member->name }}</span></td>
                     <td class="max-w-[12rem]"><span class="block truncate">{{ $member->role_title }}</span></td>
                     <td class="hidden whitespace-nowrap tabular md:table-cell">{{ $member->phone ? \App\Support\PhoneNumber::format($member->phone) : '—' }}</td>
                     @if ($showSchool)
@@ -56,7 +56,7 @@
                     <td class="hidden lg:table-cell"><x-ui.badge :tone="$member->user_id ? 'success' : 'neutral'">{{ $member->user_id ? __('Signs in') : __('Register only') }}</x-ui.badge></td>
                     <td class="text-right">
                         @can('update', $member)
-                            <a href="{{ route('records.staff.edit', $member) }}" class="inline-flex min-h-11 items-center px-2 text-sm font-semibold text-brand-700 hover:text-brand-800">{{ __('Edit') }}<span class="sr-only"> {{ $member->name }}</span></a>
+                            <a href="{{ route('records.staff.edit', $member) }}" class="inline-flex min-h-11 items-center px-2 text-sm font-semibold text-brand-700 hover:text-ink">{{ __('Edit') }}<span class="sr-only"> {{ $member->name }}</span></a>
                         @endcan
                     </td>
                 </tr>

@@ -1,10 +1,10 @@
 @php
-    $dt = 'text-xs font-semibold uppercase tracking-wider text-stone-500';
-    $dd = 'mt-0.5 text-sm font-medium text-stone-900';
+    $dt = 'text-xs font-semibold uppercase tracking-wider text-muted';
+    $dd = 'mt-0.5 text-sm font-medium text-ink';
     $days = $lease->daysToExpiry();
     $tone = $days < 0 ? 'neutral' : ($days <= 30 ? 'danger' : ($days <= 60 ? 'warning' : ($days <= 90 ? 'info' : 'neutral')));
     $canManage = Gate::allows('manage', $lease);
-    $textarea = 'block w-full rounded-xl border-0 py-2.5 text-base text-stone-900 shadow-sm ring-1 ring-inset ring-stone-300 placeholder:text-stone-400 focus:ring-2 focus:ring-inset focus:ring-brand-600 sm:text-sm';
+    $textarea = 'block w-full rounded-xl border-0 py-2.5 text-base text-ink shadow-sm border border-line placeholder:text-placeholder focus:ring-2 focus:ring-inset focus:ring-brand-600 sm:text-sm';
 @endphp
 
 <x-layouts.app :title="\Illuminate\Support\Str::limit($lease->property_address, 40)">
@@ -51,7 +51,7 @@
                         @foreach ($payments as $payment)
                             <tr>
                                 <td class="whitespace-nowrap tabular">{{ $payment->paid_at->format('j M Y') }}</td>
-                                <td class="text-right font-semibold tabular text-stone-900">{{ $payment->amount() }}</td>
+                                <td class="text-right font-semibold tabular text-ink">{{ $payment->amount() }}</td>
                                 <td class="hidden sm:table-cell">{{ $payment->method ?: '—' }}</td>
                                 <td class="hidden max-w-[10rem] truncate md:table-cell">{{ $payment->recorder?->name }}</td>
                             </tr>
@@ -78,7 +78,7 @@
                 @if ($documents->isEmpty())
                     <x-ui.empty-state icon="folder" :title="__('Vault is empty')" :description="__('Upload the signed lease, or draft one from the model template.')" class="py-4" />
                 @else
-                    <div class="divide-y divide-stone-100 px-5">
+                    <div class="divide-y divide-line px-5">
                         @foreach ($documents as $doc)
                             <x-ui.doc-row
                                 :title="$doc->getCustomProperty('title') ?: $doc->file_name"
@@ -95,14 +95,14 @@
                 @if ($lease->disputes->isEmpty())
                     <x-ui.empty-state icon="scale" :title="__('No disputes')" class="py-4" />
                 @else
-                    <ul class="divide-y divide-stone-100">
+                    <ul class="divide-y divide-line">
                         @foreach ($lease->disputes as $dispute)
                             <li class="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
                                 <div class="min-w-0">
-                                    <a href="{{ route('leases.disputes.show', $dispute) }}" class="inline-flex min-h-11 items-center font-semibold text-brand-700 hover:text-brand-800">
+                                    <a href="{{ route('leases.disputes.show', $dispute) }}" class="inline-flex min-h-11 items-center font-semibold text-brand-700 hover:text-ink">
                                         {{ \Illuminate\Support\Str::limit($dispute->summary, 80) }}
                                     </a>
-                                    <p class="text-xs text-stone-500">{{ $dispute->created_at->format('j M Y') }}@if ($dispute->lawyer) · {{ $dispute->lawyer->name }}@endif</p>
+                                    <p class="text-xs text-muted">{{ $dispute->created_at->format('j M Y') }}@if ($dispute->lawyer) · {{ $dispute->lawyer->name }}@endif</p>
                                 </div>
                                 <x-ui.badge :tone="$dispute->status->tone()" dot>{{ $dispute->status->label() }}</x-ui.badge>
                             </li>
@@ -111,7 +111,7 @@
                 @endif
 
                 @if ($canManage && $canOpenDispute && ! $hasOpenDispute)
-                    <div @class(['mt-4 border-t border-stone-100 pt-4', 'px-5 pb-5' => $lease->disputes->isNotEmpty()])>
+                    <div @class(['mt-4 border-t border-line pt-4', 'px-5 pb-5' => $lease->disputes->isNotEmpty()])>
                         <x-ui.button variant="secondary" size="sm" icon="plus" x-on:click="$dispatch('open-modal', 'open-dispute')">{{ __('Open a dispute') }}</x-ui.button>
                     </div>
                 @elseif ($hasOpenDispute)
@@ -142,13 +142,13 @@
                     </div>
                     <div>
                         <dt class="{{ $dt }}">{{ __('Rent') }}</dt>
-                        <dd class="{{ $dd }} tabular">{{ $lease->rent() }} <span class="font-normal text-stone-500">{{ $lease->rent_frequency->perLabel() }}</span></dd>
+                        <dd class="{{ $dd }} tabular">{{ $lease->rent() }} <span class="font-normal text-muted">{{ $lease->rent_frequency->perLabel() }}</span></dd>
                     </div>
                     <div>
                         <dt class="{{ $dt }}">{{ __('Landlord') }}</dt>
                         <dd class="{{ $dd }}">{{ $lease->landlord_name }}</dd>
                         @if ($lease->landlord_phone)
-                            <dd class="text-xs text-stone-500">{{ \App\Support\PhoneNumber::format($lease->landlord_phone) }}</dd>
+                            <dd class="text-xs text-muted">{{ \App\Support\PhoneNumber::format($lease->landlord_phone) }}</dd>
                         @endif
                     </div>
                     <div>
@@ -158,7 +158,7 @@
                     @if ($lease->notes)
                         <div>
                             <dt class="{{ $dt }}">{{ __('Notes') }}</dt>
-                            <dd class="mt-1 whitespace-pre-wrap text-sm text-stone-700">{{ $lease->notes }}</dd>
+                            <dd class="mt-1 whitespace-pre-wrap text-sm text-ink">{{ $lease->notes }}</dd>
                         </div>
                     @endif
                 </dl>
@@ -166,7 +166,7 @@
 
             @if ($canManage)
                 <x-ui.side-panel :title="__('Remove lease')" :description="__('Only if there is no dispute on record. Prefer marking as terminated.')">
-                    <form method="POST" action="{{ route('leases.destroy', $lease) }}" onsubmit="return confirm('{{ __('Delete this lease from the register?') }}')">
+                    <form method="POST" action="{{ route('leases.destroy', $lease) }}" data-confirm="{{ __('Delete this lease from the register?') }}" data-confirm-action="{{ __('Delete lease') }}" data-confirm-tone="danger">
                         @csrf
                         @method('DELETE')
                         <x-ui.button type="submit" variant="secondary" icon="trash-2">{{ __('Delete') }}</x-ui.button>
@@ -184,7 +184,7 @@
                 <x-ui.input name="paid_at" type="date" :label="__('Paid on')" :value="old('paid_at', today()->toDateString())" required />
                 <x-ui.input name="method" :label="__('Method (optional)')" :placeholder="__('Transfer, cash, POS…')" />
                 <div class="space-y-1.5">
-                    <label for="rent_notes" class="block text-sm font-medium text-stone-800">{{ __('Notes (optional)') }}</label>
+                    <label for="rent_notes" class="block text-sm font-medium text-ink">{{ __('Notes (optional)') }}</label>
                     <textarea id="rent_notes" name="notes" rows="3" maxlength="2000" class="{{ $textarea }}">{{ old('notes') }}</textarea>
                 </div>
                 <x-ui.button type="submit" icon="check">{{ __('Save payment') }}</x-ui.button>
@@ -196,11 +196,11 @@
                 @csrf
                 <x-ui.input name="title" :label="__('Title (optional)')" :placeholder="__('e.g. Signed lease 2026')" />
                 <div class="space-y-1.5">
-                    <label for="file" class="block text-sm font-medium text-stone-800">{{ __('File') }} <span class="text-red-600" aria-hidden="true">*</span></label>
+                    <label for="file" class="block text-sm font-medium text-ink">{{ __('File') }} <span class="text-danger" aria-hidden="true">*</span></label>
                     <input id="file" type="file" name="file" required accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx"
-                        class="block w-full min-h-11 text-sm text-stone-700 file:mr-3 file:min-h-11 file:rounded-xl file:border-0 file:bg-brand-50 file:px-4 file:font-semibold file:text-brand-800 hover:file:bg-brand-100">
-                    <p class="text-sm text-stone-500">{{ __('PDF, photo or Word file, up to 10 MB.') }}</p>
-                    @error('file')<p class="text-sm font-medium text-red-700">{{ $message }}</p>@enderror
+                        class="block w-full min-h-11 text-sm text-ink file:mr-3 file:min-h-11 file:rounded-xl file:border-0 file:bg-brand-50 file:px-4 file:font-semibold file:text-brand-700 hover:file:bg-brand-100">
+                    <p class="text-sm text-muted">{{ __('PDF, photo or Word file, up to 10 MB.') }}</p>
+                    @error('file')<p class="text-sm font-medium text-danger">{{ $message }}</p>@enderror
                 </div>
                 <x-ui.button type="submit" icon="upload">{{ __('Upload') }}</x-ui.button>
             </form>
@@ -211,11 +211,11 @@
                 <form method="POST" action="{{ route('leases.disputes.store', $lease) }}" class="space-y-4">
                     @csrf
                     <div class="space-y-1.5">
-                        <label for="summary" class="block text-sm font-medium text-stone-800">{{ __('What is the problem') }} <span class="text-red-600" aria-hidden="true">*</span></label>
+                        <label for="summary" class="block text-sm font-medium text-ink">{{ __('What is the problem') }} <span class="text-danger" aria-hidden="true">*</span></label>
                         <textarea id="summary" name="summary" rows="5" maxlength="5000" required class="{{ $textarea }}"
                             placeholder="{{ __('e.g. landlord locked the gate, rent increase without notice, eviction threat…') }}">{{ old('summary') }}</textarea>
-                        @error('summary')<p class="text-sm font-medium text-red-700">{{ $message }}</p>@enderror
-                        <p class="text-sm text-stone-500">{{ __('Your chapter will be told so they can help.') }}</p>
+                        @error('summary')<p class="text-sm font-medium text-danger">{{ $message }}</p>@enderror
+                        <p class="text-sm text-muted">{{ __('Your chapter will be told so they can help.') }}</p>
                     </div>
                     <x-ui.button type="submit" icon="scale">{{ __('Open dispute') }}</x-ui.button>
                 </form>

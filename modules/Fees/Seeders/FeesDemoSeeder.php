@@ -100,6 +100,99 @@ class FeesDemoSeeder extends Seeder
         if ($escalated->wasRecentlyCreated) {
             $this->payAndRemind($escalated, 0, -102, $bursar);
         }
+
+        $this->seedSchoolBoard('Kano Capital International School', '+2348000000015', 'KC', [
+            ['Tuition', 185_000_00],
+            ['Lab and ICT', 22_000_00],
+            ['Sports', 8_000_00],
+        ], [
+            ['Halima Sani', 'Hauwa Dankano', '+2348000000017', '+2348000000017', 8, 215_000_00],
+            ['Abdullahi Sule', 'Mallam Abdullahi Sule', '+2348032001001', null, -128, 0],
+            ['Blessing Eze', 'Mrs. Ngozi Eze', '+2348091007707', null, -18, 100_000_00],
+            ['Mustapha Ibrahim', 'Alhaji Ibrahim Musa', '+2348060404040', null, 20, 0],
+            ['Grace Okoro', 'Chinedu Okeke', '+2348000000018', '+2348000000018', -5, 215_000_00],
+            ['Sani Bello', 'Mrs. Bello', '+2348038880006', null, -55, 50_000_00],
+            ['Aisha Mohammed', 'Mal. Mohammed', '+2348038880007', null, -95, 0],
+        ]);
+
+        $this->seedSchoolBoard('Tarauni Heritage Academy', '+2348000000028', 'TH', [
+            ['Tuition', 140_000_00],
+            ['Books', 20_000_00],
+            ['Transport', 15_000_00],
+        ], [
+            ['Rahama Bello', 'Mal. Bello', '+2348037001001', null, 12, 0],
+            ['Ibrahim Shehu', 'Mrs. Shehu', '+2348037001002', null, -22, 80_000_00],
+            ['Zainab Audu', 'Alhaji Audu', '+2348037001003', null, -48, 0],
+            ['Chisom Eze', 'Mr. Eze', '+2348037001004', null, -8, 175_000_00],
+            ['Umar Danladi', 'Hajiya Danladi', '+2348037001005', null, -110, 40_000_00],
+            ['Fatima Yusuf', 'Mal. Yusuf', '+2348037001006', null, 25, 0],
+        ]);
+
+        $this->seedSchoolBoard('Daura Model International School', '+2348000000014', 'DM', [
+            ['Tuition', 110_000_00],
+            ['Boarding', 45_000_00],
+            ['Uniform', 12_000_00],
+        ], [
+            ['Sadiq Ahmed', 'Mal. Ahmed', '+2348068001001', null, 6, 0],
+            ['Maryam Dankano', 'Hauwa Dankano', '+2348000000017', '+2348000000017', -15, 100_000_00],
+            ['Bello Sani', 'Alhaji Sani', '+2348068001003', null, -70, 0],
+            ['Amina Lawal', 'Mrs. Lawal', '+2348068001004', null, -35, 80_000_00],
+            ['Yusuf Musa', 'Mal. Musa', '+2348068001005', null, 18, 167_000_00],
+        ]);
+
+        $this->seedSchoolBoard('Kaduna Hillcrest Schools', '+2348000000024', 'KH', [
+            ['Tuition', 200_000_00],
+            ['ICT', 25_000_00],
+            ['Sports', 10_000_00],
+        ], [
+            ['Tunde Audu', 'Zuwaira Aliyu', '+2348000000026', '+2348000000026', 4, 235_000_00],
+            ['Aisha Yahaya', 'Dr. Musa Yahaya', '+2348000000023', '+2348000000023', -12, 100_000_00],
+            ['David Okeke', 'Mrs. Okeke', '+2348077001003', null, -40, 0],
+            ['Hauwa Balarabe', 'Mal. Balarabe', '+2348077001004', null, -85, 50_000_00],
+            ['Ibrahim Nwosu', 'Ifeanyi Nwosu', '+2348000000025', '+2348000000025', 15, 0],
+            ['Sarah Mohammed', 'Mrs. Mohammed', '+2348077001006', null, -3, 235_000_00],
+        ]);
+    }
+
+    /**
+     * @param  list<array{0: string, 1: int}>  $items
+     * @param  list<array{0: string, 1: string, 2: string, 3: ?string, 4: int, 5: int}>  $rows
+     */
+    private function seedSchoolBoard(string $schoolName, string $bursarPhone, string $code, array $items, array $rows): void
+    {
+        $school = School::withoutGlobalScopes()->where('name', $schoolName)->first();
+        $bursar = User::query()->where('phone', $bursarPhone)->first();
+
+        if (! $school) {
+            return;
+        }
+
+        $structure = $this->structure($school, 'General — first term', 'First term', $items);
+
+        foreach ($rows as $i => [$student, $guardianName, $phone, $guardianPhone, $offset, $paid]) {
+            $guardian = $guardianPhone ? User::query()->where('phone', $guardianPhone)->first() : null;
+            $total = (int) $structure->items->sum('amount_kobo');
+            $reference = sprintf('FEE-DEMO-%s-%03d', $code, $i + 1);
+
+            $invoice = FeeInvoice::withoutGlobalScopes()->firstOrCreate(['reference' => $reference], [
+                'school_id' => $school->getKey(),
+                'student_name' => $student,
+                'guardian_user_id' => $guardian?->getKey(),
+                'guardian_name' => $guardianName,
+                'guardian_phone' => $phone,
+                'fee_structure_id' => $structure->getKey(),
+                'lines' => $structure->items->map(fn ($item) => ['name' => $item->name, 'amount_kobo' => $item->amount_kobo])->values()->all(),
+                'total_kobo' => $total,
+                'paid_kobo' => $paid,
+                'due_date' => today()->addDays($offset),
+                'status' => $this->statusFor($total, $paid, $offset),
+                'issued_at' => now()->subDays(max(1, 30 - $offset)),
+            ]);
+
+            if ($invoice->wasRecentlyCreated) {
+                $this->payAndRemind($invoice, $paid, $offset, $bursar);
+            }
+        }
     }
 
     /**

@@ -30,27 +30,27 @@
                 @if ($unpaid->isEmpty())
                     <x-ui.empty-state icon="badge-check" :title="__('You are paid up')" :description="__('New dues and levies appear here, and we text you when they are issued.')" />
                 @else
-                    <ul class="divide-y divide-stone-100">
+                    <ul class="divide-y divide-line">
                         @foreach ($unpaid as $due)
                             <li class="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
                                 <span class="min-w-0">
-                                    <span class="block text-sm font-semibold text-stone-900">{{ $due->charge->title }}</span>
-                                    <span class="block text-sm text-stone-500">
+                                    <span class="block text-sm font-semibold text-ink">{{ $due->charge->title }}</span>
+                                    <span class="block text-sm text-muted">
                                         {{ $due->charge->placeName() }} ·
-                                        <span @class(['font-semibold text-red-700' => $due->isOverdue()])>
+                                        <span @class(['font-semibold text-danger' => $due->isOverdue()])>
                                             {{ $due->isOverdue() ? __('overdue since :date', ['date' => $due->due_date->format('j M Y')]) : __('due :date', ['date' => $due->due_date->format('j M Y')]) }}
                                         </span>
                                     </span>
                                     @if ($due->charge->description)
-                                        <span class="mt-1 block text-sm text-stone-500">{{ $due->charge->description }}</span>
+                                        <span class="mt-1 block text-sm text-muted">{{ $due->charge->description }}</span>
                                     @endif
                                 </span>
-                                <span class="text-base font-semibold text-stone-900 tabular">{{ \App\Support\Money::format($due->amount_kobo) }}</span>
+                                <span class="text-base font-semibold text-ink tabular">{{ \App\Support\Money::format($due->amount_kobo) }}</span>
                             </li>
                         @endforeach
                     </ul>
-                    <div class="flex flex-wrap items-center justify-between gap-4 border-t border-stone-100 bg-stone-50/60 px-5 py-4">
-                        <p class="text-sm text-stone-600">{{ __('Total') }} <span class="ml-1 text-lg font-semibold text-stone-900 tabular">{{ \App\Support\Money::format($total) }}</span></p>
+                    <div class="flex flex-wrap items-center justify-between gap-4 border-t border-line bg-canvas/60 px-5 py-4">
+                        <p class="text-sm text-muted">{{ __('Total') }} <span class="ml-1 text-lg font-semibold text-ink tabular">{{ \App\Support\Money::format($total) }}</span></p>
                         <form method="POST" action="{{ route('membership.dues.pay') }}" class="w-full sm:w-auto">
                             @csrf
                             <x-ui.button type="submit" size="lg" class="w-full" icon="credit-card">{{ __('Pay :amount online', ['amount' => \App\Support\Money::format($total)]) }}</x-ui.button>
@@ -62,19 +62,19 @@
             <div class="space-y-6">
                 <x-ui.card :title="__('Certificate')">
                     @if ($certificateUrl)
-                        <p class="text-sm text-stone-600">{{ __('Print it for your office. Its QR code opens your school\'s live status, so parents can check it.') }}</p>
+                        <p class="text-sm text-muted">{{ __('Print it for your office. Its QR code opens your school\'s live status, so parents can check it.') }}</p>
                         <x-ui.button :href="$certificateUrl" class="mt-4 w-full" variant="secondary" icon="award" target="_blank" rel="noopener">{{ __('Download certificate') }}</x-ui.button>
-                        <a href="{{ route('verify.show', $school->membership_number) }}" class="mt-2 flex min-h-11 items-center justify-center gap-1.5 text-sm font-semibold text-brand-700 hover:text-brand-800" target="_blank" rel="noopener">
+                        <a href="{{ route('verify.show', $school->membership_number) }}" class="mt-2 flex min-h-11 items-center justify-center gap-1.5 text-sm font-semibold text-brand-700 hover:text-ink" target="_blank" rel="noopener">
                             <x-ui.icon name="external-link" size="size-4" /> {{ __('See what parents see') }}
                         </a>
                     @else
-                        <p class="text-sm text-stone-600">{{ __('Issued when your membership is approved.') }}</p>
+                        <p class="text-sm text-muted">{{ __('Issued when your membership is approved.') }}</p>
                     @endif
                 </x-ui.card>
 
                 <x-ui.card :title="__('How to pay')">
-                    <p class="text-sm text-stone-600">{{ __('Pay by card, bank transfer or USSD through Paystack. Your receipt arrives by SMS and your status updates within a minute.') }}</p>
-                    <p class="mt-3 text-sm text-stone-600">{{ __('Paid your chapter in cash or by teller? Ask them to record it so it shows here.') }}</p>
+                    <p class="text-sm text-muted">{{ __('Pay by card, bank transfer or USSD through Paystack. Your receipt arrives by SMS and your status updates within a minute.') }}</p>
+                    <p class="mt-3 text-sm text-muted">{{ __('Paid your chapter in cash or by teller? Ask them to record it so it shows here.') }}</p>
                 </x-ui.card>
             </div>
         </div>
@@ -83,12 +83,12 @@
             @if ($payments->isEmpty())
                 <x-ui.empty-state icon="receipt" :title="__('No payments yet')" class="py-4" />
             @else
-                <ul class="divide-y divide-stone-100">
+                <ul class="divide-y divide-line">
                     @foreach ($payments as $payment)
                         <li class="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
                             <span class="min-w-0 text-sm">
-                                <span class="block font-semibold text-stone-900 tabular">{{ \App\Support\Money::format($payment->amount_kobo) }}</span>
-                                <span class="block text-stone-500">{{ $payment->paid_at->format('j M Y') }} · {{ $payment->method->label() }} · {{ $payment->receipt_number }}</span>
+                                <span class="block font-semibold text-ink tabular">{{ \App\Support\Money::format($payment->amount_kobo) }}</span>
+                                <span class="block text-muted">{{ $payment->paid_at->format('j M Y') }} · {{ $payment->method->label() }} · {{ $payment->receipt_number }}</span>
                             </span>
                             <x-ui.button :href="$documents->receiptUrl($payment, 1)" variant="secondary" size="sm" icon="download" target="_blank" rel="noopener">{{ __('Receipt') }}</x-ui.button>
                         </li>
@@ -97,9 +97,9 @@
             @endif
         </x-ui.card>
 
-        <p class="text-center text-sm text-stone-500">
+        <p class="text-center text-sm text-muted">
             {{ __('Own another school?') }}
-            <a href="{{ route('membership.apply') }}" class="font-semibold text-brand-700 hover:text-brand-800">{{ __('Apply for it too') }}</a>
+            <a href="{{ route('membership.apply') }}" class="font-semibold text-brand-700 hover:text-ink">{{ __('Apply for it too') }}</a>
         </p>
     </div>
 </x-layouts.app>

@@ -54,6 +54,22 @@ On this Windows dev box, OPcache is enabled for the CLI and breaks phar tools;
 prefix PHP tools with `php -d opcache.enable_cli=0` if Pint/Composer scripts hang
 or fail.
 
+Performance notes:
+
+- `composer run dev` (= `php artisan dev`) runs the web server, one `queue:work`
+  and Vite. Horizon and Reverb are skipped where they cannot work (no Redis/pcntl,
+  broadcasting not on Reverb) — see `AppServiceProvider::tuneDevCommand()`.
+  Restart it after changing job code.
+- `php artisan serve` handles one request at a time on Windows (no worker pool),
+  so a slow request blocks the page. Laravel Herd (nginx + PHP workers) is much
+  faster locally.
+- SQLite runs in WAL mode with a 5 s busy timeout (`config/database.php`).
+- Deploys: `php artisan optimize` (config, routes, events, views and the Blade
+  Icons manifest).
+- Community pages: `SpaceDirectory` memoises spaces per request and
+  `prime()`s author profiles in bulk; preload a page's authors before rendering
+  post cards. `RoleAssignment::preloadScopeModels()` batch-loads org units.
+
 ## Conventions
 
 - User-facing strings go through `__()` (English ships; Hausa, Yoruba, Igbo and

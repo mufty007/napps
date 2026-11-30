@@ -35,7 +35,7 @@
 
         @if ($editing)
             <x-ui.card :title="__('Remove from register')" :description="__('Use “Left on” to keep history. Removing erases this entry (the audit log keeps a trace).')">
-                <form method="POST" action="{{ route('records.staff.destroy', $member) }}" onsubmit="return confirm('{{ __('Remove this person from the register?') }}')">
+                <form method="POST" action="{{ route('records.staff.destroy', $member) }}" data-confirm="{{ __('Remove this person from the register?') }}" data-confirm-action="{{ __('Remove') }}" data-confirm-tone="danger">
                     @csrf
                     @method('DELETE')
                     <x-ui.button type="submit" variant="secondary" icon="trash-2">{{ __('Remove') }}</x-ui.button>

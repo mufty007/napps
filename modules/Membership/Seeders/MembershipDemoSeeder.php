@@ -38,25 +38,36 @@ class MembershipDemoSeeder extends Seeder
 
         $kano = Chapter::query()->where('name', 'Kano Chapter')->firstOrFail();
         $katsinaNorth = Chapter::query()->where('name', 'Katsina North Chapter')->firstOrFail();
+        $kadunaCentral = Chapter::query()->where('name', 'Kaduna Central Chapter')->first();
 
         $national = $user('+2348000000001');
         $kanoState = $user('+2348000000002');
         $kanoChapter = $user('+2348000000003');
         $bashir = $user('+2348000000004');
         $katsinaChapter = $user('+2348000000011');
+        $kadunaChapter = $kadunaCentral ? User::query()->where('phone', '+2348000000022')->first() : null;
+        $kadunaState = User::query()->where('phone', '+2348000000021')->first();
 
-        // Membership numbers for every approved demo school.
-        School::withoutGlobalScopes()->whereIn('chapter_id', [$kano->id, $katsinaNorth->id])
+        // Membership numbers for every approved demo school in seeded chapters.
+        $chapterIds = collect([$kano->id, $katsinaNorth->id, $kadunaCentral?->id])->filter()->all();
+        School::withoutGlobalScopes()->whereIn('chapter_id', $chapterIds)
             ->where('membership_status', '!=', 'pending')
             ->orderBy('id')
             ->each(fn (School $s) => $numbers->assign($s));
 
         // Approved applications (member since earlier this year).
-        foreach ([
+        $approved = [
             ['Al-Ihsan Model Academy', $bashir, '-10 months', $kanoChapter, $kanoState],
             ['Kano Capital International School', $bashir, '-8 months', $kanoChapter, $kanoState],
             ['Daura Model International School', $user('+2348000000014'), '-6 months', $katsinaChapter, $user('+2348000000010')],
-        ] as [$name, $applicant, $ago, $verifier, $approver]) {
+        ];
+
+        if ($kadunaChapter && $kadunaState) {
+            $approved[] = ['Kaduna Hillcrest Schools', $user('+2348000000023'), '-5 months', $kadunaChapter, $kadunaState];
+            $approved[] = ['Barnawa Prestige Academy', $user('+2348000000025'), '-4 months', $kadunaChapter, $kadunaState];
+        }
+
+        foreach ($approved as [$name, $applicant, $ago, $verifier, $approver]) {
             $at = CarbonImmutable::parse($ago);
             MembershipApplication::withoutGlobalScopes()->firstOrCreate(['school_id' => $school($name)->id], [
                 'applicant_id' => $applicant->id,
@@ -75,12 +86,20 @@ class MembershipDemoSeeder extends Seeder
         // Verified by Katsina North, waiting for Katsina State to approve.
         $this->pendingApplication($school('Zango Bright Stars Schools'), $user('+2348000000013'), ApplicationStatus::Verified, $katsinaChapter);
 
-        // This year's dues: national (split), a Kano State levy, a Katsina North levy, next year's draft.
+        if ($kadunaChapter && School::withoutGlobalScopes()->where('name', 'Kawo Learning Hub')->exists()) {
+            $this->pendingApplication($school('Kawo Learning Hub'), $user('+2348000000029'), ApplicationStatus::Submitted, null);
+        }
+
+        // This year's dues: national (split), state/chapter levies, next year's draft.
         $charges = [
             [ScopeLevel::National, null, DuesKind::Annual, "Annual dues {$year}", 2_500_000, "{$year}-03-31", [40, 30, 30], $national],
             [ScopeLevel::State, $kano->state_id, DuesKind::Levy, "Kano State development levy {$year}", 500_000, "{$year}-06-30", [0, 100, 0], $kanoState],
             [ScopeLevel::Chapter, $katsinaNorth->id, DuesKind::Levy, 'Katsina North secretariat levy', 300_000, "{$year}-12-31", [0, 0, 100], $katsinaChapter],
         ];
+
+        if ($kadunaCentral && $kadunaState) {
+            $charges[] = [ScopeLevel::State, $kadunaCentral->state_id, DuesKind::Levy, "Kaduna State building levy {$year}", 400_000, "{$year}-09-30", [0, 100, 0], $kadunaState];
+        }
 
         foreach ($charges as [$level, $scopeId, $kind, $title, $kobo, $due, [$n, $s, $c], $by]) {
             $charge = DuesCharge::query()->firstOrCreate(['title' => $title, 'scope_type' => $level, 'scope_id' => $scopeId], [

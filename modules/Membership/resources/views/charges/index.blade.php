@@ -9,19 +9,10 @@
         </x-slot:actions>
     </x-ui.page-header>
 
-    <nav class="-mx-4 mb-6 overflow-x-auto px-4 sm:mx-0 sm:px-0" aria-label="{{ __('Year') }}">
-        <div class="flex gap-2">
-            @foreach ($years as $option)
-                <a href="{{ route('membership.charges.index', ['year' => $option]) }}"
-                    @class([
-                        'flex min-h-11 shrink-0 items-center rounded-xl px-4 text-sm font-semibold ring-1 ring-inset tabular',
-                        'bg-brand-700 text-white ring-brand-700' => $option === $year,
-                        'bg-white text-stone-700 ring-stone-200 hover:bg-stone-50' => $option !== $year,
-                    ])
-                    @if ($option === $year) aria-current="page" @endif>{{ $option }}</a>
-            @endforeach
-        </div>
-    </nav>
+    <x-ui.status-tabs variant="pills" class="mb-6" :label="__('Year')" :active="$year" :tabs="collect($years)->mapWithKeys(fn ($option) => [$option => [
+        'label' => (string) $option,
+        'href' => route('membership.charges.index', ['year' => $option]),
+    ]])->all()" />
 
     <x-ui.card :padding="$charges->isEmpty()">
         @if ($charges->isEmpty())
@@ -29,20 +20,20 @@
                 <x-ui.button :href="route('membership.charges.create')" icon="plus">{{ __('New charge') }}</x-ui.button>
             </x-ui.empty-state>
         @else
-            <ul class="divide-y divide-stone-100">
+            <ul class="divide-y divide-line">
                 @foreach ($charges as $charge)
                     @php
                         $rate = $charge->expected_kobo > 0 ? (int) round($charge->collected_kobo / $charge->expected_kobo * 100) : 0;
                     @endphp
                     <li>
-                        <a href="{{ route('membership.charges.show', $charge) }}" class="block px-5 py-4 hover:bg-stone-50">
+                        <a href="{{ route('membership.charges.show', $charge) }}" class="block px-5 py-4 hover:bg-chip">
                             <span class="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
                                 <span class="min-w-0">
-                                    <span class="block font-semibold text-stone-900">{{ $charge->title }}</span>
-                                    <span class="block text-sm text-stone-500">{{ $charge->placeName() }} · {{ $charge->kind->label() }} · {{ __('due :date', ['date' => $charge->due_date->format('j M Y')]) }}</span>
+                                    <span class="block font-semibold text-ink">{{ $charge->title }}</span>
+                                    <span class="block text-sm text-muted">{{ $charge->placeName() }} · {{ $charge->kind->label() }} · {{ __('due :date', ['date' => $charge->due_date->format('j M Y')]) }}</span>
                                 </span>
                                 <span class="flex items-center gap-2">
-                                    <span class="font-semibold text-stone-900 tabular">{{ \App\Support\Money::format($charge->amount_kobo) }}</span>
+                                    <span class="font-semibold text-ink tabular">{{ \App\Support\Money::format($charge->amount_kobo) }}</span>
                                     @if ($charge->isCancelled())
                                         <x-ui.badge>{{ __('Withdrawn') }}</x-ui.badge>
                                     @elseif (! $charge->isIssued())
@@ -53,8 +44,8 @@
                                 </span>
                             </span>
                             @if ($charge->isIssued())
-                                <span class="mt-3 flex items-center gap-3 text-sm text-stone-600">
-                                    <span class="h-1.5 flex-1 overflow-hidden rounded-full bg-stone-100" aria-hidden="true">
+                                <span class="mt-3 flex items-center gap-3 text-sm text-muted">
+                                    <span class="h-1.5 flex-1 overflow-hidden rounded-full bg-chip" aria-hidden="true">
                                         <span class="block h-full rounded-full bg-brand-600" style="width: {{ $rate }}%"></span>
                                     </span>
                                     <span class="shrink-0 tabular">{{ __(':paid of :billed paid · :collected', ['paid' => number_format($charge->paid_count), 'billed' => number_format($charge->billed_count), 'collected' => \App\Support\Money::format((int) $charge->collected_kobo)]) }}</span>

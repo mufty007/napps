@@ -29,7 +29,7 @@
     @else
         <x-ui.table>
             <x-slot:toolbar>
-                <span class="font-semibold text-stone-900">{{ trans_choice(':count dispute|:count disputes', $disputes->total()) }}</span>
+                <span class="font-semibold text-ink">{{ trans_choice(':count dispute|:count disputes', $disputes->total()) }}</span>
             </x-slot:toolbar>
             <x-slot:head>
                 <th scope="col">{{ __('School') }}</th>
@@ -41,10 +41,10 @@
             @foreach ($disputes as $dispute)
                 <tr>
                     <td class="max-w-[14rem]">
-                        <a href="{{ route('leases.disputes.show', $dispute) }}" class="inline-flex min-h-11 max-w-full items-center truncate font-semibold text-brand-700 hover:text-brand-800">
+                        <a href="{{ route('leases.disputes.show', $dispute) }}" class="inline-flex min-h-11 max-w-full items-center truncate font-semibold text-brand-700 hover:text-ink">
                             {{ $dispute->school?->name ?? __('School') }}
                         </a>
-                        <span class="block truncate text-xs text-stone-500 md:hidden">{{ \Illuminate\Support\Str::limit($dispute->lease?->property_address, 40) }}</span>
+                        <span class="block truncate text-xs text-muted md:hidden">{{ \Illuminate\Support\Str::limit($dispute->lease?->property_address, 40) }}</span>
                     </td>
                     <td class="hidden max-w-[16rem] truncate md:table-cell">{{ $dispute->lease?->property_address }}</td>
                     <td class="hidden max-w-[12rem] truncate lg:table-cell">{{ $dispute->lawyer?->name ?? '—' }}</td>

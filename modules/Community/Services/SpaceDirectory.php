@@ -42,6 +42,9 @@ class SpaceDirectory
     /** @var array<int, array<string, mixed>> */
     private array $profiles = [];
 
+    /** @var array<int, Collection<int, Space>> person id => home spaces, per request */
+    private array $viewerSpaces = [];
+
     public function __construct(private readonly ActiveContext $context) {}
 
     public function ensureNationalSpace(): Space
@@ -114,6 +117,17 @@ class SpaceDirectory
             return collect();
         }
 
+        // canPost() and several controllers ask for this repeatedly in one request.
+        $this->viewerSpaces[$user->id] ??= $this->loadSpacesFor($user);
+
+        return collect($this->viewerSpaces[$user->id]->all());
+    }
+
+    /**
+     * @return Collection<int, Space>
+     */
+    private function loadSpacesFor(User $user): Collection
+    {
         $profile = $this->profile($user);
 
         if (! $profile['access']) {
@@ -257,6 +271,8 @@ class SpaceDirectory
 
     public function syncMembership(User $user, Space $space, string $role = 'member', string $status = 'active'): void
     {
+        unset($this->viewerSpaces[$user->id]);
+
         $existing = $space->members()->where('users.id', $user->id)->first();
 
         if ($existing === null) {
@@ -303,6 +319,41 @@ class SpaceDirectory
         return $this->profile($user)['badge'];
     }
 
+    /**
+     * Build the profiles of many people at once (e.g. every author on a feed
+     * page) so badges and permissions cost a few queries instead of a few
+     * per person.
+     *
+     * @param  iterable<User|null>  $users
+     */
+    public function prime(iterable $users): void
+    {
+        $ids = collect($users)->filter()->pluck('id')->unique()
+            ->reject(fn ($id) => isset($this->profiles[$id]))->values();
+
+        if ($ids->isEmpty()) {
+            return;
+        }
+
+        // The signed-in person's assignments are already loaded by ActiveContext.
+        $viewerId = $this->context->user()?->getKey();
+        $others = $ids->reject(fn ($id) => $id === $viewerId);
+
+        $assignments = $others->isEmpty()
+            ? collect()
+            : RoleAssignment::query()->with('role')->whereIn('user_id', $others)->get();
+        RoleAssignment::preloadScopeModels($assignments);
+        $byUser = $assignments->groupBy('user_id');
+
+        if ($viewerId !== null && $ids->contains($viewerId)) {
+            $byUser->put($viewerId, $this->context->assignments());
+        }
+
+        foreach ($ids as $id) {
+            $this->profiles[$id] = $this->buildProfile($byUser->get($id, collect()));
+        }
+    }
+
     private function withDefaults(Space $space): Space
     {
         if ($space->wasRecentlyCreated) {
@@ -317,10 +368,19 @@ class SpaceDirectory
      */
     private function profile(User $user): array
     {
-        if (isset($this->profiles[$user->id])) {
-            return $this->profiles[$user->id];
+        if (! isset($this->profiles[$user->id])) {
+            $this->prime([$user]);
         }
 
+        return $this->profiles[$user->id];
+    }
+
+    /**
+     * @param  Collection<int, RoleAssignment>  $assignments  one person's assignments, roles and places loaded
+     * @return array{access: bool, homeStates: list<int>, homeChapters: list<int>, viewStates: list<int>, allStates: bool, moderates: array{all: bool, states: list<int>, chapters: list<int>}, officialOf: array{national: bool, states: list<int>, chapters: list<int>}, badge: ?string}
+     */
+    private function buildProfile(Collection $assignments): array
+    {
         $profile = [
             'access' => false,
             'homeStates' => [], 'homeChapters' => [], 'viewStates' => [], 'allStates' => false,
@@ -329,8 +389,7 @@ class SpaceDirectory
             'badge' => null,
         ];
 
-        $assignments = RoleAssignment::query()->with('role')->where('user_id', $user->id)->get()
-            ->sortBy(fn (RoleAssignment $a) => $a->roleKey()?->priority() ?? 999);
+        $assignments = $assignments->sortBy(fn (RoleAssignment $a) => $a->roleKey()?->priority() ?? 999);
 
         foreach ($assignments as $assignment) {
             $role = $assignment->roleKey();
@@ -378,6 +437,6 @@ class SpaceDirectory
             $profile[$key] = array_values(array_unique($profile[$key]));
         }
 
-        return $this->profiles[$user->id] = $profile;
+        return $profile;
     }
 }

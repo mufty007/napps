@@ -14,6 +14,6 @@
     </form>
 
     <p class="mt-8 text-center text-sm">
-        <a href="{{ route('login') }}" class="font-semibold text-brand-700 hover:text-brand-800">{{ __('Back to sign in') }}</a>
+        <a href="{{ route('login') }}" class="font-semibold text-brand-700 hover:text-ink">{{ __('Back to sign in') }}</a>
     </p>
 </x-layouts.auth>

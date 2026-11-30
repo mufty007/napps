@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureTwoFactorEnabled;
+use App\Http\Middleware\SoftNavigation;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -23,6 +24,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'auth',
             'two-factor.required',
         ]);
+
+        // Form posts made by resources/js/navigate.js get redirects back as a header.
+        $middleware->appendToGroup('web', SoftNavigation::class);
 
         $middleware->redirectUsersTo(fn () => route('start'));
 

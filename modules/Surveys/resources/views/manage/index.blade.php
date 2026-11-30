@@ -21,7 +21,7 @@
         </x-ui.card>
     @else
         <x-ui.table>
-            <x-slot:toolbar><span class="font-semibold text-stone-900">{{ trans_choice(':count survey|:count surveys', $surveys->total()) }}</span></x-slot:toolbar>
+            <x-slot:toolbar><span class="font-semibold text-ink">{{ trans_choice(':count survey|:count surveys', $surveys->total()) }}</span></x-slot:toolbar>
             <x-slot:head>
                 <th>{{ __('Survey') }}</th>
                 <th>{{ __('Audience') }}</th>
@@ -33,8 +33,8 @@
             @foreach ($surveys as $survey)
                 <tr>
                     <td>
-                        <p class="font-semibold text-stone-900">{{ $survey->title }}</p>
-                        <p class="text-xs text-stone-500">
+                        <p class="font-semibold text-ink">{{ $survey->title }}</p>
+                        <p class="text-xs text-muted">
                             {{ __('By :name', ['name' => $survey->creator->name]) }}
                             @if ($survey->closes_at) · {{ __('Closes :date', ['date' => $survey->closes_at->timezone(config('app.timezone'))->format('j M Y')]) }} @endif
                         </p>
@@ -44,9 +44,9 @@
                     <td class="text-right tabular">{{ $survey->questions_count }}</td>
                     <td class="text-right tabular">{{ $survey->responses_count }}</td>
                     <td class="whitespace-nowrap text-right">
-                        <a href="{{ route('surveys.edit', $survey) }}" class="inline-flex min-h-11 items-center px-2 font-semibold text-brand-700 hover:text-brand-800">{{ $survey->isDraft() ? __('Build') : __('Open') }}</a>
+                        <a href="{{ route('surveys.edit', $survey) }}" class="inline-flex min-h-11 items-center px-2 font-semibold text-brand-700 hover:text-ink">{{ $survey->isDraft() ? __('Build') : __('Open') }}</a>
                         @unless ($survey->isDraft())
-                            <a href="{{ route('surveys.results', $survey) }}" class="inline-flex min-h-11 items-center px-2 font-semibold text-brand-700 hover:text-brand-800">{{ __('Results') }}</a>
+                            <a href="{{ route('surveys.results', $survey) }}" class="inline-flex min-h-11 items-center px-2 font-semibold text-brand-700 hover:text-ink">{{ __('Results') }}</a>
                         @endunless
                     </td>
                 </tr>

@@ -9,10 +9,10 @@
     <div class="space-y-6">
         @if ($invitations->isNotEmpty())
             <x-ui.card :title="__('Invitations')" :padding="false">
-                <ul class="divide-y divide-stone-100">
+                <ul class="divide-y divide-line">
                     @foreach ($invitations as $group)
                         <li class="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5">
-                            <span class="min-w-0"><span class="block font-semibold text-stone-900">{{ $group->name }}</span><span class="text-sm text-stone-500">{{ $group->typeLabel() }}</span></span>
+                            <span class="min-w-0"><span class="block font-semibold text-ink">{{ $group->name }}</span><span class="text-sm text-muted">{{ $group->typeLabel() }}</span></span>
                             <form method="POST" action="{{ route('community.groups.accept', $group) }}">@csrf<x-ui.button type="submit" size="sm">{{ __('Join') }}</x-ui.button></form>
                         </li>
                     @endforeach
@@ -21,7 +21,7 @@
         @endif
 
         <section>
-            <h2 class="mb-3 text-sm font-semibold uppercase tracking-wider text-stone-500">{{ __('Your spaces') }}</h2>
+            <h2 class="mb-3 text-sm font-semibold uppercase tracking-wider text-muted">{{ __('Your spaces') }}</h2>
             <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach ($automatic as $space)
                     @include('community::groups.partials.card', ['group' => $space, 'count' => null])
@@ -31,12 +31,12 @@
                 @endforeach
             </div>
             @if ($requested->isNotEmpty())
-                <p class="mt-3 text-sm text-stone-500">{{ __('Waiting for approval: :groups', ['groups' => $requested->pluck('name')->join(', ')]) }}</p>
+                <p class="mt-3 text-sm text-muted">{{ __('Waiting for approval: :groups', ['groups' => $requested->pluck('name')->join(', ')]) }}</p>
             @endif
         </section>
 
         <section>
-            <h2 class="mb-3 text-sm font-semibold uppercase tracking-wider text-stone-500">{{ __('Discover') }}</h2>
+            <h2 class="mb-3 text-sm font-semibold uppercase tracking-wider text-muted">{{ __('Discover') }}</h2>
             @if ($discover->isEmpty())
                 <x-ui.card><x-ui.empty-state icon="users" :title="__('No other groups yet')" :description="__('Start one for proprietors who share your interests: nursery schools, new proprietors, secondary schools.')" /></x-ui.card>
             @else
@@ -54,8 +54,8 @@
             @csrf
             <x-ui.input name="name" :label="__('Name')" required minlength="3" :placeholder="__('e.g. Kano nursery proprietors')" />
             <div class="space-y-1.5">
-                <label for="group-description" class="block text-sm font-medium text-stone-800">{{ __('What is it for? (optional)') }}</label>
-                <textarea id="group-description" name="description" rows="3" class="block w-full rounded-xl border-0 py-2.5 text-base shadow-sm ring-1 ring-inset ring-stone-300 focus:ring-2 focus:ring-inset focus:ring-brand-600 sm:text-sm">{{ old('description') }}</textarea>
+                <label for="group-description" class="block text-sm font-medium text-ink">{{ __('What is it for? (optional)') }}</label>
+                <textarea id="group-description" name="description" rows="3" class="block w-full rounded-xl border-0 py-2.5 text-base shadow-sm border border-line focus:ring-2 focus:ring-inset focus:ring-brand-600 sm:text-sm">{{ old('description') }}</textarea>
             </div>
             @if ($canCreateCommittee)
                 <x-ui.select name="type" :label="__('Kind')" x-model="type" :options="['interest' => __('Interest group'), 'committee' => __('Committee (private, invite only)')]" />

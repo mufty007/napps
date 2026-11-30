@@ -15,7 +15,7 @@
             <x-ui.button type="submit" class="w-full" size="lg">{{ __('Verify') }}</x-ui.button>
         </form>
 
-        <button type="button" class="mt-6 min-h-11 text-sm font-semibold text-brand-700 hover:text-brand-800" x-on:click="recovery = ! recovery">
+        <button type="button" class="mt-6 min-h-11 text-sm font-semibold text-brand-700 hover:text-ink" x-on:click="recovery = ! recovery">
             <span x-show="! recovery">{{ __('Lost your phone? Use a recovery code') }}</span>
             <span x-show="recovery" x-cloak>{{ __('Use an authenticator code') }}</span>
         </button>

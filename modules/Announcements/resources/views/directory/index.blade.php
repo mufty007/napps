@@ -22,7 +22,7 @@
         </x-ui.card>
     @else
         <x-ui.table>
-            <x-slot:toolbar><span class="font-semibold text-stone-900">{{ trans_choice(':count school|:count schools', $schools->total()) }}</span></x-slot:toolbar>
+            <x-slot:toolbar><span class="font-semibold text-ink">{{ trans_choice(':count school|:count schools', $schools->total()) }}</span></x-slot:toolbar>
             <x-slot:head>
                 <th>{{ __('School') }}</th>
                 <th>{{ __('Proprietor') }}</th>
@@ -33,15 +33,15 @@
             @foreach ($schools as $school)
                 <tr>
                     <td>
-                        <p class="font-semibold text-stone-900">{{ $school->name }}</p>
-                        <p class="text-xs text-stone-500">{{ $school->lga }}@if ($school->membership_number) · {{ $school->membership_number }} @endif</p>
+                        <p class="font-semibold text-ink">{{ $school->name }}</p>
+                        <p class="text-xs text-muted">{{ $school->lga }}@if ($school->membership_number) · {{ $school->membership_number }} @endif</p>
                     </td>
                     <td>{{ collect($proprietors[$school->id] ?? [])->implode(', ') ?: '—' }}</td>
                     <td>{{ $school->chapter?->name ?? '—' }}</td>
                     <td>{{ collect($school->levels ?? [])->map(fn ($level) => ucfirst($level))->implode(', ') ?: '—' }}</td>
                     <td class="whitespace-nowrap">
                         @if ($school->phone)
-                            <a href="tel:{{ $school->phone }}" class="inline-flex min-h-11 items-center gap-1.5 font-semibold text-brand-700 hover:text-brand-800">
+                            <a href="tel:{{ $school->phone }}" class="inline-flex min-h-11 items-center gap-1.5 font-semibold text-brand-700 hover:text-ink">
                                 <x-ui.icon name="phone" size="size-4" /> {{ \App\Support\PhoneNumber::format($school->phone) }}
                             </a>
                         @else

@@ -18,6 +18,7 @@ return [
         'Membership',
         'Fees',
         'Claims',
+        'Complaints',
         'Records',
         'Leases',
         'Surveys',

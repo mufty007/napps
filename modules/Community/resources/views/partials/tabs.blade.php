@@ -13,15 +13,15 @@
     }
 @endphp
 <nav class="-mx-4 mb-6 overflow-x-auto px-4 sm:mx-0 sm:px-0" aria-label="{{ __('Community') }}">
-    <div class="flex w-max min-w-full gap-1 rounded-2xl bg-stone-100 p-1 sm:w-auto">
+    <div class="flex w-max min-w-full gap-1 rounded-2xl bg-chip p-1 sm:w-auto">
         @foreach ($tabs as [$route, $label, $icon, $patterns])
             @php $active = request()->routeIs(...$patterns); @endphp
             <a
                 href="{{ route($route) }}"
                 @class([
                     'inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl px-3.5 text-sm font-semibold transition-colors',
-                    'bg-white text-brand-800 shadow-sm' => $active,
-                    'text-stone-600 hover:text-stone-900' => ! $active,
+                    'bg-white text-brand-700 shadow-sm' => $active,
+                    'text-muted hover:text-ink' => ! $active,
                 ])
                 @if ($active) aria-current="page" @endif
             >

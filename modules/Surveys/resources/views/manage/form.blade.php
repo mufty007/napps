@@ -31,17 +31,17 @@
                 <fieldset class="space-y-5" @disabled(! $canEdit)>
                     <x-ui.input name="title" :label="__('Title')" :value="$survey->title" required maxlength="180" />
                     <div class="space-y-1.5">
-                        <label for="description" class="block text-sm font-medium text-stone-800">{{ __('Introduction (optional)') }}</label>
-                        <textarea id="description" name="description" rows="4" maxlength="5000" class="block w-full rounded-xl border-0 py-2.5 text-base text-stone-900 shadow-sm ring-1 ring-inset ring-stone-300 focus:ring-2 focus:ring-inset focus:ring-brand-600 sm:text-sm">{{ old('description', $survey->description) }}</textarea>
-                        @error('description') <p class="text-sm font-medium text-red-700">{{ $message }}</p> @enderror
+                        <label for="description" class="block text-sm font-medium text-ink">{{ __('Introduction (optional)') }}</label>
+                        <textarea id="description" name="description" rows="4" maxlength="5000" class="block w-full rounded-xl border-0 py-2.5 text-base text-ink shadow-sm border border-line focus:ring-2 focus:ring-inset focus:ring-brand-600 sm:text-sm">{{ old('description', $survey->description) }}</textarea>
+                        @error('description') <p class="text-sm font-medium text-danger">{{ $message }}</p> @enderror
                     </div>
 
                     @if (! $locked)
                         <x-ui.select name="audience" :label="__('Send to')" :value="$audienceKey" :options="$audiences" :hint="__('Only active member schools in this audience see the survey.')" required />
                     @else
                         <div>
-                            <p class="text-sm font-medium text-stone-800">{{ __('Send to') }}</p>
-                            <p class="mt-1 text-sm text-stone-600">{{ $survey->audienceLabel() }}</p>
+                            <p class="text-sm font-medium text-ink">{{ __('Send to') }}</p>
+                            <p class="mt-1 text-sm text-muted">{{ $survey->audienceLabel() }}</p>
                         </div>
                     @endif
 
@@ -65,21 +65,21 @@
                     @else
                         <ol class="space-y-3">
                             @foreach ($questions as $question)
-                                <li class="rounded-xl bg-stone-50 p-4 ring-1 ring-stone-200">
+                                <li class="rounded-xl bg-canvas p-4 border border-line">
                                     <div class="flex items-start justify-between gap-3">
                                         <div class="min-w-0">
-                                            <p class="text-xs font-semibold uppercase tracking-wider text-stone-500">
+                                            <p class="text-xs font-semibold uppercase tracking-wider text-muted">
                                                 {{ __('Question :n', ['n' => $loop->iteration]) }} · {{ $question->typeLabel() }}
                                                 @if ($question->required) · {{ __('Required') }} @endif
                                             </p>
-                                            <p class="mt-1 font-medium text-stone-900">{{ $question->prompt }}</p>
+                                            <p class="mt-1 font-medium text-ink">{{ $question->prompt }}</p>
                                             @if ($question->type === 'mc')
-                                                <ul class="mt-2 list-inside list-disc text-sm text-stone-600">
+                                                <ul class="mt-2 list-inside list-disc text-sm text-muted">
                                                     @foreach ($question->choices() as $choice)<li>{{ $choice }}</li>@endforeach
                                                 </ul>
                                             @elseif ($question->type === 'scale')
                                                 @php [$min, $max] = $question->scaleRange(); @endphp
-                                                <p class="mt-2 text-sm text-stone-600">
+                                                <p class="mt-2 text-sm text-muted">
                                                     {{ $min }} @if ($question->scaleLabel('min')) ({{ $question->scaleLabel('min') }}) @endif
                                                     – {{ $max }} @if ($question->scaleLabel('max')) ({{ $question->scaleLabel('max') }}) @endif
                                                 </p>
@@ -90,20 +90,20 @@
                                                 <form method="POST" action="{{ route('surveys.questions.move', [$survey, $question]) }}">
                                                     @csrf
                                                     <input type="hidden" name="direction" value="up">
-                                                    <button type="submit" class="flex size-11 items-center justify-center rounded-xl text-stone-500 hover:bg-stone-200 disabled:opacity-30" @disabled($loop->first)>
+                                                    <button type="submit" class="flex size-11 items-center justify-center rounded-xl text-muted hover:bg-line disabled:opacity-30" @disabled($loop->first)>
                                                         <x-ui.icon name="arrow-up" /><span class="sr-only">{{ __('Move up') }}</span>
                                                     </button>
                                                 </form>
                                                 <form method="POST" action="{{ route('surveys.questions.move', [$survey, $question]) }}">
                                                     @csrf
                                                     <input type="hidden" name="direction" value="down">
-                                                    <button type="submit" class="flex size-11 items-center justify-center rounded-xl text-stone-500 hover:bg-stone-200 disabled:opacity-30" @disabled($loop->last)>
+                                                    <button type="submit" class="flex size-11 items-center justify-center rounded-xl text-muted hover:bg-line disabled:opacity-30" @disabled($loop->last)>
                                                         <x-ui.icon name="arrow-down" /><span class="sr-only">{{ __('Move down') }}</span>
                                                     </button>
                                                 </form>
                                                 <form method="POST" action="{{ route('surveys.questions.destroy', [$survey, $question]) }}">
                                                     @csrf @method('DELETE')
-                                                    <button type="submit" class="flex size-11 items-center justify-center rounded-xl text-red-600 hover:bg-red-50">
+                                                    <button type="submit" class="flex size-11 items-center justify-center rounded-xl text-danger hover:bg-danger-50">
                                                         <x-ui.icon name="trash-2" /><span class="sr-only">{{ __('Remove question') }}</span>
                                                     </button>
                                                 </form>
@@ -124,9 +124,9 @@
                             <x-ui.input name="prompt" :label="__('Question')" maxlength="500" required />
 
                             <div x-show="type === 'mc'" class="space-y-1.5">
-                                <label for="choices" class="block text-sm font-medium text-stone-800">{{ __('Choices') }}</label>
-                                <textarea id="choices" name="choices" rows="5" placeholder="{{ __('One choice per line') }}" class="block w-full rounded-xl border-0 py-2.5 text-base text-stone-900 shadow-sm ring-1 ring-inset ring-stone-300 focus:ring-2 focus:ring-inset focus:ring-brand-600 sm:text-sm">{{ old('choices') }}</textarea>
-                                @error('choices') <p class="text-sm font-medium text-red-700">{{ $message }}</p> @enderror
+                                <label for="choices" class="block text-sm font-medium text-ink">{{ __('Choices') }}</label>
+                                <textarea id="choices" name="choices" rows="5" placeholder="{{ __('One choice per line') }}" class="block w-full rounded-xl border-0 py-2.5 text-base text-ink shadow-sm border border-line focus:ring-2 focus:ring-inset focus:ring-brand-600 sm:text-sm">{{ old('choices') }}</textarea>
+                                @error('choices') <p class="text-sm font-medium text-danger">{{ $message }}</p> @enderror
                             </div>
 
                             <div x-show="type === 'scale'" x-cloak class="grid gap-5 sm:grid-cols-2">
@@ -152,16 +152,16 @@
                                     @csrf
                                     <x-ui.button type="submit" variant="secondary" icon="lock">{{ __('Close survey') }}</x-ui.button>
                                 </form>
-                                <p class="self-center text-sm text-stone-500">{{ __('Schools can answer until you close it.') }}</p>
+                                <p class="self-center text-sm text-muted">{{ __('Schools can answer until you close it.') }}</p>
                             @else
                                 <form method="POST" action="{{ route('surveys.publish', $survey) }}">
                                     @csrf
                                     <x-ui.button type="submit" icon-right="send">{{ $survey->isDraft() ? __('Publish survey') : __('Reopen survey') }}</x-ui.button>
                                 </form>
                             @endif
-                            <form method="POST" action="{{ route('surveys.destroy', $survey) }}" onsubmit="return confirm(@js(__('Delete this survey?')))">
+                            <form method="POST" action="{{ route('surveys.destroy', $survey) }}" data-confirm="{{ __('Delete this survey?') }}" data-confirm-action="{{ __('Delete survey') }}" data-confirm-tone="danger">
                                 @csrf @method('DELETE')
-                                <x-ui.button type="submit" variant="ghost" icon="trash-2" class="text-red-700">{{ __('Delete') }}</x-ui.button>
+                                <x-ui.button type="submit" variant="ghost" icon="trash-2" class="text-danger">{{ __('Delete') }}</x-ui.button>
                             </form>
                         </div>
                     </x-ui.card>

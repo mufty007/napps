@@ -26,10 +26,10 @@
                 @if ($assignments->isEmpty())
                     <x-ui.empty-state icon="user-round-check" :title="__('No roles yet')" :description="__('A proprietor, executive or the secretariat adds roles to your account.')" class="py-4" />
                 @else
-                    <ul class="divide-y divide-stone-100">
+                    <ul class="divide-y divide-line">
                         @foreach ($assignments as $assignment)
                             <li class="flex items-center justify-between gap-4 px-5 py-3.5">
-                                <span class="min-w-0 truncate text-sm font-semibold text-stone-900">{{ $assignment->label() }}</span>
+                                <span class="min-w-0 truncate text-sm font-semibold text-ink">{{ $assignment->label() }}</span>
                                 @if ($assignment->roleKey()?->requiresTwoFactor())
                                     <x-ui.badge tone="info">{{ __('Needs 2FA') }}</x-ui.badge>
                                 @endif
@@ -50,14 +50,14 @@
                 </x-slot:actions>
 
                 @if ($twoFactorPending)
-                    <ol class="space-y-5 text-sm text-stone-700">
+                    <ol class="space-y-5 text-sm text-ink">
                         <li>
-                            <p class="font-semibold text-stone-900">{{ __('1. Scan this QR code with your authenticator app') }}</p>
-                            <div class="mt-3 inline-block rounded-2xl bg-white p-3 ring-1 ring-stone-200 [&_svg]:size-44">{!! $user->twoFactorQrCodeSvg() !!}</div>
-                            <p class="mt-2 text-stone-500">{{ __('Or type this key:') }} <code class="break-all rounded bg-stone-100 px-1.5 py-0.5 font-mono text-xs text-stone-800">{{ decrypt($user->two_factor_secret) }}</code></p>
+                            <p class="font-semibold text-ink">{{ __('1. Scan this QR code with your authenticator app') }}</p>
+                            <div class="mt-3 inline-block rounded-2xl bg-white p-3 border border-line [&_svg]:size-44">{!! $user->twoFactorQrCodeSvg() !!}</div>
+                            <p class="mt-2 text-muted">{{ __('Or type this key:') }} <code class="break-all rounded bg-chip px-1.5 py-0.5 font-mono text-xs text-ink">{{ decrypt($user->two_factor_secret) }}</code></p>
                         </li>
                         <li>
-                            <p class="font-semibold text-stone-900">{{ __('2. Enter the 6-digit code it shows') }}</p>
+                            <p class="font-semibold text-ink">{{ __('2. Enter the 6-digit code it shows') }}</p>
                             <form method="POST" action="{{ route('two-factor.confirm') }}" class="mt-3 flex flex-wrap items-start gap-3">
                                 @csrf
                                 <x-ui.input name="code" bag="confirmTwoFactorAuthentication" inputmode="numeric" autocomplete="one-time-code" maxlength="6" class="w-40" :aria-label="__('Authenticator code')" required />
@@ -70,7 +70,7 @@
                         <x-ui.alert tone="warning" :title="__('Save your recovery codes')" class="mb-4">
                             {{ __('Each code works once if you lose your phone. Store them somewhere safe; they will not be shown again.') }}
                         </x-ui.alert>
-                        <ul class="grid grid-cols-2 gap-2 rounded-xl bg-stone-50 p-4 font-mono text-sm text-stone-800">
+                        <ul class="grid grid-cols-2 gap-2 rounded-xl bg-canvas p-4 font-mono text-sm text-ink">
                             @foreach ($user->recoveryCodes() as $code)
                                 <li>{{ $code }}</li>
                             @endforeach

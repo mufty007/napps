@@ -14,9 +14,9 @@
         <div class="flex flex-wrap items-end justify-between gap-5">
             <div>
                 @if ($outstandingKobo > 0)
-                    <p class="text-sm text-stone-500">{{ __('Dues outstanding') }}</p>
-                    <p class="mt-1 text-3xl font-semibold tracking-tight text-stone-900 tabular">{{ \App\Support\Money::format($outstandingKobo) }}</p>
-                    <p @class(['mt-1 text-sm', 'font-semibold text-red-700' => $overdueCount > 0, 'text-stone-500' => $overdueCount === 0])>
+                    <p class="text-sm text-muted">{{ __('Dues outstanding') }}</p>
+                    <p class="mt-1 text-3xl font-semibold tracking-tight text-ink tabular">{{ \App\Support\Money::format($outstandingKobo) }}</p>
+                    <p @class(['mt-1 text-sm', 'font-semibold text-danger' => $overdueCount > 0, 'text-muted' => $overdueCount === 0])>
                         @if ($overdueCount > 0)
                             {{ __('Overdue since :date', ['date' => $nextDueDate?->format('j M Y')]) }}
                         @else
@@ -24,11 +24,11 @@
                         @endif
                     </p>
                 @else
-                    <p class="flex items-center gap-2 text-base font-semibold text-emerald-800">
-                        <x-ui.icon name="circle-check" class="text-emerald-600" />
+                    <p class="flex items-center gap-2 text-base font-semibold text-naija-700">
+                        <x-ui.icon name="circle-check" class="text-naija" />
                         {{ __('Dues paid up') }}
                     </p>
-                    <p class="mt-1 text-sm text-stone-500">
+                    <p class="mt-1 text-sm text-muted">
                         @if ($lastPayment)
                             {{ __('Last paid :amount on :date', ['amount' => \App\Support\Money::format($lastPayment->amount_kobo), 'date' => $lastPayment->paid_at->format('j M Y')]) }}
                         @else
@@ -36,7 +36,7 @@
                         @endif
                     </p>
                 @endif
-                <p class="mt-3 text-sm text-stone-500">{{ __('Membership number') }}: <span class="font-semibold text-stone-800">{{ $school->membership_number ?? '—' }}</span></p>
+                <p class="mt-3 text-sm text-muted">{{ __('Membership number') }}: <span class="font-semibold text-ink">{{ $school->membership_number ?? '—' }}</span></p>
             </div>
 
             <div class="flex w-full flex-wrap gap-2 sm:w-auto">

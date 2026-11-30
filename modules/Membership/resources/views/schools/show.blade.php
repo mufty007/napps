@@ -34,8 +34,8 @@
                         @foreach ($dues as $due)
                             <tr>
                                 <td>
-                                    <span class="block font-medium text-stone-900">{{ $due->charge->title }}</span>
-                                    <span class="block text-xs text-stone-500">{{ $due->charge->placeName() }} · {{ __('due :date', ['date' => $due->due_date->format('j M Y')]) }}</span>
+                                    <span class="block font-medium text-ink">{{ $due->charge->title }}</span>
+                                    <span class="block text-xs text-muted">{{ $due->charge->placeName() }} · {{ __('due :date', ['date' => $due->due_date->format('j M Y')]) }}</span>
                                 </td>
                                 <td class="text-right tabular">{{ \App\Support\Money::format($due->amount_kobo) }}</td>
                                 <td>
@@ -51,17 +51,17 @@
                 @if ($payments->isEmpty())
                     <x-ui.empty-state icon="receipt" :title="__('No payments yet')" class="py-4" />
                 @else
-                    <ul class="divide-y divide-stone-100">
+                    <ul class="divide-y divide-line">
                         @foreach ($payments as $payment)
                             <li class="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
                                 <span class="min-w-0 text-sm">
-                                    <span class="block font-semibold text-stone-900 tabular">{{ \App\Support\Money::format($payment->amount_kobo) }} · {{ $payment->method->label() }}</span>
-                                    <span class="block text-stone-500">
+                                    <span class="block font-semibold text-ink tabular">{{ \App\Support\Money::format($payment->amount_kobo) }} · {{ $payment->method->label() }}</span>
+                                    <span class="block text-muted">
                                         {{ $payment->paid_at->format('j M Y') }} · {{ $payment->receipt_number }}
                                         @if ($payment->recorder) · {{ __('recorded by :name', ['name' => $payment->recorder->name]) }} @endif
                                     </span>
                                     @if ($payment->notes)
-                                        <span class="mt-1 block whitespace-pre-line text-amber-800">{{ $payment->notes }}</span>
+                                        <span class="mt-1 block whitespace-pre-line text-gold">{{ $payment->notes }}</span>
                                     @endif
                                 </span>
                                 <x-ui.button :href="$documents->receiptUrl($payment, 1)" variant="ghost" size="sm" icon="download" target="_blank" rel="noopener">{{ __('Receipt') }}</x-ui.button>
@@ -73,16 +73,16 @@
 
             @if ($suspensions->isNotEmpty())
                 <x-ui.card :title="__('Suspension history')" :padding="false">
-                    <ul class="divide-y divide-stone-100">
+                    <ul class="divide-y divide-line">
                         @foreach ($suspensions as $suspension)
                             <li class="px-5 py-3 text-sm">
-                                <p class="font-semibold text-stone-900">{{ $suspension->reason }}</p>
-                                <p class="text-stone-500">
+                                <p class="font-semibold text-ink">{{ $suspension->reason }}</p>
+                                <p class="text-muted">
                                     {{ __('Suspended :date by :who', ['date' => $suspension->suspended_at->format('j M Y'), 'who' => $suspension->automatic ? __('the overdue-dues rule') : $suspension->suspender?->name]) }}
                                     @if ($suspension->lifted_at)
                                         · {{ __('lifted :date', ['date' => $suspension->lifted_at->format('j M Y')]) }}{{ $suspension->lifter ? ' '.__('by :name', ['name' => $suspension->lifter->name]) : '' }}
                                     @else
-                                        · <span class="font-semibold text-red-700">{{ __('active') }}</span>
+                                        · <span class="font-semibold text-danger">{{ __('active') }}</span>
                                     @endif
                                 </p>
                             </li>
@@ -96,26 +96,26 @@
             <x-ui.card :title="__('School')">
                 <dl class="space-y-3 text-sm">
                     <div>
-                        <dt class="text-stone-500">{{ __('Proprietor') }}</dt>
-                        <dd class="mt-0.5 font-semibold text-stone-900">
+                        <dt class="text-muted">{{ __('Proprietor') }}</dt>
+                        <dd class="mt-0.5 font-semibold text-ink">
                             @forelse ($proprietors as $proprietor)
-                                <span class="block">{{ $proprietor->name }} · <a class="text-brand-700 hover:text-brand-800" href="tel:{{ $proprietor->phone }}">{{ \App\Support\PhoneNumber::format($proprietor->phone) }}</a></span>
+                                <span class="block">{{ $proprietor->name }} · <a class="text-brand-700 hover:text-ink" href="tel:{{ $proprietor->phone }}">{{ \App\Support\PhoneNumber::format($proprietor->phone) }}</a></span>
                             @empty
                                 —
                             @endforelse
                         </dd>
                     </div>
                     <div>
-                        <dt class="text-stone-500">{{ __('CAC / registration number') }}</dt>
-                        <dd class="mt-0.5 font-semibold text-stone-900">{{ $school->registration_number ?? '—' }}</dd>
+                        <dt class="text-muted">{{ __('CAC / registration number') }}</dt>
+                        <dd class="mt-0.5 font-semibold text-ink">{{ $school->registration_number ?? '—' }}</dd>
                     </div>
                     <div>
-                        <dt class="text-stone-500">{{ __('Levels · pupils') }}</dt>
-                        <dd class="mt-0.5 font-semibold capitalize text-stone-900">{{ collect($school->levels)->implode(', ') ?: '—' }} · {{ number_format((int) $school->pupil_count) }}</dd>
+                        <dt class="text-muted">{{ __('Levels · pupils') }}</dt>
+                        <dd class="mt-0.5 font-semibold capitalize text-ink">{{ collect($school->levels)->implode(', ') ?: '—' }} · {{ number_format((int) $school->pupil_count) }}</dd>
                     </div>
                     <div>
-                        <dt class="text-stone-500">{{ __('Address') }}</dt>
-                        <dd class="mt-0.5 font-semibold text-stone-900">{{ $school->address ?? '—' }}</dd>
+                        <dt class="text-muted">{{ __('Address') }}</dt>
+                        <dd class="mt-0.5 font-semibold text-ink">{{ $school->address ?? '—' }}</dd>
                     </div>
                 </dl>
                 <div class="mt-5 flex flex-col gap-2">
@@ -135,10 +135,10 @@
                             @csrf
                             <x-ui.input name="note" :label="__('Note (optional)')" />
                             <x-ui.button type="submit" class="w-full" icon="rotate-ccw">{{ __('Reinstate school') }}</x-ui.button>
-                            <p class="text-sm text-stone-500">{{ __('The school becomes Active, or Owing if dues are still overdue.') }}</p>
+                            <p class="text-sm text-muted">{{ __('The school becomes Active, or Owing if dues are still overdue.') }}</p>
                         </form>
                     @else
-                        <p class="text-sm text-stone-600">{{ __('Suspending a school marks it Suspended on the public verify page until it is reinstated.') }}</p>
+                        <p class="text-sm text-muted">{{ __('Suspending a school marks it Suspended on the public verify page until it is reinstated.') }}</p>
                         <x-ui.button variant="danger" class="mt-4 w-full" icon="ban" x-on:click="$dispatch('open-modal', 'suspend')">{{ __('Suspend school') }}</x-ui.button>
 
                         <x-ui.modal name="suspend" :title="__('Suspend :school', ['school' => $school->name])">
@@ -168,19 +168,19 @@
                         get total() { return this.picked.reduce((sum, id) => sum + (this.amounts[id] ?? 0), 0) } }">
                     @csrf
                     <fieldset>
-                        <legend class="text-sm font-medium text-stone-800">{{ __('Dues covered') }}</legend>
+                        <legend class="text-sm font-medium text-ink">{{ __('Dues covered') }}</legend>
                         @foreach ($unpaid as $due)
                             <label class="flex min-h-11 cursor-pointer items-center justify-between gap-3 py-1 text-sm">
                                 <span class="flex items-center gap-3">
-                                    <input type="checkbox" name="dues[]" value="{{ $due->id }}" x-model="picked" class="size-5 rounded-md border-stone-300 text-brand-700 focus:ring-brand-600">
+                                    <input type="checkbox" name="dues[]" value="{{ $due->id }}" x-model="picked" class="size-5 rounded-md border-line text-brand-700 focus:ring-brand-600">
                                     {{ $due->charge->title }}
                                 </span>
-                                <span class="tabular text-stone-700">{{ \App\Support\Money::format($due->amount_kobo) }}</span>
+                                <span class="tabular text-ink">{{ \App\Support\Money::format($due->amount_kobo) }}</span>
                             </label>
                         @endforeach
-                        @error('dues')<p class="text-sm font-medium text-red-700">{{ $message }}</p>@enderror
+                        @error('dues')<p class="text-sm font-medium text-danger">{{ $message }}</p>@enderror
                     </fieldset>
-                    <p class="rounded-xl bg-stone-50 px-4 py-3 text-sm ring-1 ring-stone-200">
+                    <p class="rounded-xl bg-canvas px-4 py-3 text-sm border border-line">
                         {{ __('Amount received') }}: <span class="font-semibold tabular" x-text="'₦' + (total / 100).toLocaleString('en-NG')"></span>
                     </p>
                     <x-ui.select name="method" :label="__('How was it paid?')"

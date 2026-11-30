@@ -20,3 +20,6 @@ parameters:
         - modules/Claims/database/migrations
         - modules/Templates/database/migrations
         - modules/Surveys/database/migrations
+        - modules/Leases/database/migrations
+        - modules/Records/database/migrations
+        - modules/Complaints/database/migrations

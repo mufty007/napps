@@ -55,6 +55,9 @@ class FeedController extends Controller
             ->paginate(15)
             ->withQueryString();
 
+        // Every author's badge in a few queries rather than a few per author.
+        $directory->prime($posts->getCollection()->pluck('author')->push($request->user()));
+
         return view('community::feed.index', [
             'posts' => $posts,
             'spaces' => $spaces,

@@ -15,7 +15,7 @@
         x-transition:leave-start="opacity-100"
         x-transition:leave-end="opacity-0"
         @class([
-            'absolute z-40 mt-2 overflow-hidden rounded-2xl bg-white p-1.5 shadow-lg ring-1 ring-stone-200',
+            'absolute z-40 mt-2 overflow-hidden rounded-2xl border border-line bg-white p-1.5 shadow-float',
             $width,
             'right-0 origin-top-right' => $align === 'right',
             'left-0 origin-top-left' => $align === 'left',

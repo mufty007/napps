@@ -27,25 +27,25 @@
         <x-ui.card :title="__('Property')">
             <div class="space-y-5">
                 @if ($school)
-                    <div class="rounded-xl bg-stone-50 p-4 text-sm ring-1 ring-stone-200">
-                        <p class="text-xs font-semibold uppercase tracking-wider text-stone-500">{{ __('School') }}</p>
-                        <p class="mt-1 font-semibold text-stone-900">{{ $school->name }}</p>
+                    <div class="rounded-xl bg-canvas p-4 text-sm border border-line">
+                        <p class="text-xs font-semibold uppercase tracking-wider text-muted">{{ __('School') }}</p>
+                        <p class="mt-1 font-semibold text-ink">{{ $school->name }}</p>
                     </div>
                 @elseif ($editing)
-                    <div class="rounded-xl bg-stone-50 p-4 text-sm ring-1 ring-stone-200">
-                        <p class="text-xs font-semibold uppercase tracking-wider text-stone-500">{{ __('School') }}</p>
-                        <p class="mt-1 font-semibold text-stone-900">{{ $lease->school?->name }}</p>
+                    <div class="rounded-xl bg-canvas p-4 text-sm border border-line">
+                        <p class="text-xs font-semibold uppercase tracking-wider text-muted">{{ __('School') }}</p>
+                        <p class="mt-1 font-semibold text-ink">{{ $lease->school?->name }}</p>
                     </div>
                 @else
                     <x-ui.select name="school_id" :label="__('School')" :options="$schools" :placeholder="__('Choose a school')" required />
                 @endif
 
                 <div class="space-y-1.5">
-                    <label for="property_address" class="block text-sm font-medium text-stone-800">{{ __('Property address') }} <span class="text-red-600" aria-hidden="true">*</span></label>
+                    <label for="property_address" class="block text-sm font-medium text-ink">{{ __('Property address') }} <span class="text-danger" aria-hidden="true">*</span></label>
                     <textarea id="property_address" name="property_address" rows="3" maxlength="2000" required
-                        class="block w-full rounded-xl border-0 py-2.5 text-base text-stone-900 shadow-sm ring-1 ring-inset ring-stone-300 placeholder:text-stone-400 focus:ring-2 focus:ring-inset focus:ring-brand-600 sm:text-sm"
+                        class="block w-full rounded-xl border-0 py-2.5 text-base text-ink shadow-sm border border-line placeholder:text-placeholder focus:ring-2 focus:ring-inset focus:ring-brand-600 sm:text-sm"
                         placeholder="{{ __('Street, area, city') }}">{{ old('property_address', $lease->property_address) }}</textarea>
-                    @error('property_address')<p class="text-sm font-medium text-red-700">{{ $message }}</p>@enderror
+                    @error('property_address')<p class="text-sm font-medium text-danger">{{ $message }}</p>@enderror
                 </div>
             </div>
         </x-ui.card>
@@ -78,10 +78,10 @@
                     required
                 />
                 @if ($editing && $lease->status === \Modules\Leases\Enums\LeaseStatus::Disputed)
-                    <div class="sm:col-span-2 rounded-xl bg-stone-50 p-4 text-sm ring-1 ring-stone-200">
-                        <p class="text-xs font-semibold uppercase tracking-wider text-stone-500">{{ __('Status') }}</p>
+                    <div class="sm:col-span-2 rounded-xl bg-canvas p-4 text-sm border border-line">
+                        <p class="text-xs font-semibold uppercase tracking-wider text-muted">{{ __('Status') }}</p>
                         <p class="mt-1"><x-ui.badge :tone="$lease->status->tone()" dot>{{ $lease->status->label() }}</x-ui.badge></p>
-                        <p class="mt-2 text-stone-600">{{ __('In dispute stays until the dispute is resolved.') }}</p>
+                        <p class="mt-2 text-muted">{{ __('In dispute stays until the dispute is resolved.') }}</p>
                     </div>
                 @elseif ($editing)
                     <x-ui.select
@@ -97,9 +97,9 @@
 
         <x-ui.card :title="__('Notes')" :description="__('Optional. Anything the next person looking at this lease should know.')">
             <textarea id="notes" name="notes" rows="4" maxlength="5000"
-                class="block w-full rounded-xl border-0 py-2.5 text-base text-stone-900 shadow-sm ring-1 ring-inset ring-stone-300 placeholder:text-stone-400 focus:ring-2 focus:ring-inset focus:ring-brand-600 sm:text-sm"
+                class="block w-full rounded-xl border-0 py-2.5 text-base text-ink shadow-sm border border-line placeholder:text-placeholder focus:ring-2 focus:ring-inset focus:ring-brand-600 sm:text-sm"
                 placeholder="{{ __('e.g. rent includes generator, or notice period') }}">{{ old('notes', $lease->notes) }}</textarea>
-            @error('notes')<p class="mt-1 text-sm font-medium text-red-700">{{ $message }}</p>@enderror
+            @error('notes')<p class="mt-1 text-sm font-medium text-danger">{{ $message }}</p>@enderror
         </x-ui.card>
 
         <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">

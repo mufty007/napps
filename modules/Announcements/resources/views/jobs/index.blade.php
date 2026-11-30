@@ -11,16 +11,16 @@
         @else
             <div class="mt-10 space-y-4">
                 @foreach ($jobs as $job)
-                    <a href="{{ route('jobs.show', $job) }}" class="block rounded-2xl bg-white p-5 ring-1 ring-stone-200 transition hover:ring-brand-300" x-reveal>
+                    <a href="{{ route('jobs.show', $job) }}" class="block rounded-2xl bg-white p-5 border border-line transition hover:ring-brand-300" x-reveal>
                         <div class="flex flex-wrap items-start justify-between gap-3">
                             <div>
-                                <h2 class="text-lg font-semibold text-stone-900">{{ $job->title }}</h2>
-                                <p class="mt-1 text-sm text-stone-600">{{ $job->employerName() }}@if ($job->location) · {{ $job->location }}@endif</p>
+                                <h2 class="text-lg font-semibold text-ink">{{ $job->title }}</h2>
+                                <p class="mt-1 text-sm text-muted">{{ $job->employerName() }}@if ($job->location) · {{ $job->location }}@endif</p>
                             </div>
                             <x-ui.badge tone="brand">{{ $job->employmentTypeLabel() }}</x-ui.badge>
                         </div>
                         @if ($job->summary)
-                            <p class="mt-3 line-clamp-2 text-sm text-stone-600">{{ $job->summary }}</p>
+                            <p class="mt-3 line-clamp-2 text-sm text-muted">{{ $job->summary }}</p>
                         @endif
                     </a>
                 @endforeach

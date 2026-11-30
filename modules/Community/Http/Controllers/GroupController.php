@@ -104,6 +104,8 @@ class GroupController extends Controller
             ? Post::query()->visible()->where('space_id', $group->id)->with(['author', 'poll.options'])->withCount(['comments', 'reactions'])->orderByDesc('pinned')->latest('id')->paginate(15)
             : null;
 
+        $directory->prime($posts?->getCollection()->pluck('author') ?? []);
+
         return view('community::groups.show', [
             'group' => $group->loadCount('activeMembers'),
             'status' => $status,

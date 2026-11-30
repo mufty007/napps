@@ -239,6 +239,8 @@ class ActiveContext
             ->sortBy(fn (RoleAssignment $a) => [$a->roleKey()?->priority() ?? 999, $a->getKey()])
             ->values();
 
+        RoleAssignment::preloadScopeModels($this->assignments);
+
         $this->assignment = $this->assignments->firstWhere('id', $selected)
             ?? $this->assignments->first();
 

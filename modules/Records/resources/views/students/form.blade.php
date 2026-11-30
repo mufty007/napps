@@ -53,10 +53,10 @@
                     <x-ui.input name="outstanding" inputmode="decimal" prefix="₦" :label="__('Fees still owed')" :value="\App\Support\Money::toNaira($student->outstanding_kobo)" :hint="__('In naira. This is the figure shared (as a total only) with transfer clearance and the debtor check.')" />
                 @endif
 
-                <div class="rounded-xl bg-stone-50 p-4 ring-1 ring-stone-200">
+                <div class="rounded-xl bg-canvas p-4 border border-line">
                     <input type="hidden" name="debtor_check_consent" value="0">
                     <x-ui.checkbox name="debtor_check_consent" :checked="$student->debtor_check_consent" :label="__('The guardian agrees that other NAPPS member schools may ask whether fees are outstanding.')" />
-                    <p class="mt-1 text-sm text-stone-500">{{ __('Other schools only ever learn “clear” or “outstanding” and a total, never your school, the child or the invoices. Needs a guardian phone number.') }}</p>
+                    <p class="mt-1 text-sm text-muted">{{ __('Other schools only ever learn “clear” or “outstanding” and a total, never your school, the child or the invoices. Needs a guardian phone number.') }}</p>
                 </div>
 
                 <x-ui.button type="submit" icon-right="check">{{ $editing ? __('Save changes') : __('Enrol pupil') }}</x-ui.button>
@@ -64,7 +64,7 @@
         </x-ui.card>
 
         <x-ui.side-panel :title="__('About these records')">
-            <ul class="space-y-3 text-sm text-stone-700">
+            <ul class="space-y-3 text-sm text-ink">
                 <li>{{ __('Only people with a role at this school can see these records.') }}</li>
                 <li>{{ __('Changes, document views and debtor checks are written to the audit log (NDPA).') }}</li>
                 <li>{{ __('Removing a pupil archives the record; it is not erased.') }}</li>

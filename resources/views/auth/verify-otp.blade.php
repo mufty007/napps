@@ -23,13 +23,13 @@
     </form>
 
     <div class="mt-6 flex items-center justify-between gap-4 text-sm">
-        <a href="{{ $back }}" class="font-semibold text-stone-600 hover:text-stone-900">{{ __('Use a different number') }}</a>
+        <a href="{{ $back }}" class="font-semibold text-muted hover:text-ink">{{ __('Use a different number') }}</a>
         <form method="POST" action="{{ $resend }}">
             @csrf
-            <button type="submit" class="min-h-11 font-semibold text-brand-700 hover:text-brand-800">{{ __('Send a new code') }}</button>
+            <button type="submit" class="min-h-11 font-semibold text-brand-700 hover:text-ink">{{ __('Send a new code') }}</button>
         </form>
     </div>
     @error('phone')
-        <p class="mt-3 text-sm font-medium text-red-700">{{ $message }}</p>
+        <p class="mt-3 text-sm font-medium text-danger">{{ $message }}</p>
     @enderror
 </x-layouts.auth>

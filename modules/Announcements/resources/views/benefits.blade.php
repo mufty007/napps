@@ -26,11 +26,11 @@
             @foreach ($benefits as $benefit)
                 <li>
                     <x-ui.card class="h-full">
-                        <span class="flex size-10 items-center justify-center rounded-xl bg-brand-50 text-brand-700 ring-1 ring-brand-100">
+                        <span class="flex size-10 items-center justify-center rounded-xl bg-brand-50 text-brand-700 border border-brand-100">
                             <x-ui.icon :name="$benefit['icon']" />
                         </span>
-                        <h2 class="mt-3 text-base font-semibold text-stone-900">{{ $benefit['title'] }}</h2>
-                        <p class="mt-1 text-sm text-stone-600">{{ $benefit['body'] }}</p>
+                        <h2 class="mt-3 text-base font-semibold text-ink">{{ $benefit['title'] }}</h2>
+                        <p class="mt-1 text-sm text-muted">{{ $benefit['body'] }}</p>
                     </x-ui.card>
                 </li>
             @endforeach

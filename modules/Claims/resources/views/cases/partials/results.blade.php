@@ -13,31 +13,15 @@
     />
 
     @if ($stages !== [])
-        <div class="-mx-1 mb-4 flex flex-wrap gap-2 px-1" role="group" aria-label="{{ __('Filter by stage') }}">
-            <a href="{{ $link(['status' => $status, 'q' => $search]) }}" data-ajax-pill
-                @class([
-                    'inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold ring-1 ring-inset transition-colors',
-                    'bg-brand-700 text-white ring-brand-700' => $stage === null,
-                    'bg-white text-stone-700 ring-stone-300 hover:bg-stone-50' => $stage !== null,
-                ])
-                @if ($stage === null) aria-current="true" @endif>
-                {{ __('All stages') }}
-            </a>
-            @foreach ($stages as $s)
-                @php $count = (int) ($stageCounts[$s->value] ?? 0); @endphp
-                <a href="{{ $link(['status' => $status, 'stage' => $s->value, 'q' => $search]) }}" data-ajax-pill
-                    @class([
-                        'inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold ring-1 ring-inset transition-colors',
-                        'bg-brand-700 text-white ring-brand-700' => $stage === $s,
-                        'bg-white text-stone-700 ring-stone-300 hover:bg-stone-50' => $stage !== $s,
-                        'opacity-60' => $count === 0 && $stage !== $s,
-                    ])
-                    @if ($stage === $s) aria-current="true" @endif>
-                    {{ $s->label() }}
-                    <span @class(['rounded-full px-1.5 text-xs tabular', 'bg-white/20' => $stage === $s, 'bg-stone-100 text-stone-600' => $stage !== $s])>{{ $count }}</span>
-                </a>
-            @endforeach
-        </div>
+        <x-ui.status-tabs variant="pills" class="mb-4" :label="__('Filter by stage')" :active="$stage?->value ?? ''" :tabs="[
+            '' => ['label' => __('All stages'), 'href' => $link(['status' => $status, 'q' => $search]), 'ajax' => true],
+            ...collect($stages)->mapWithKeys(fn ($s) => [$s->value => [
+                'label' => $s->label(),
+                'count' => (int) ($stageCounts[$s->value] ?? 0),
+                'href' => $link(['status' => $status, 'stage' => $s->value, 'q' => $search]),
+                'ajax' => true,
+            ]])->all(),
+        ]" />
     @endif
 
     @if ($cases->isEmpty())
@@ -60,7 +44,7 @@
         </x-ui.card>
     @else
         <x-ui.table>
-            <x-slot:toolbar><span class="font-semibold text-stone-900">{{ trans_choice(':count case|:count cases', $cases->total()) }}</span></x-slot:toolbar>
+            <x-slot:toolbar><span class="font-semibold text-ink">{{ trans_choice(':count case|:count cases', $cases->total()) }}</span></x-slot:toolbar>
             <x-slot:head>
                 <th scope="col">{{ __('Reference') }}</th>
                 <th scope="col">{{ __('Debtor') }}</th>
@@ -74,14 +58,14 @@
                 @php $next = $case->nextHearing(); @endphp
                 <tr>
                     <td class="whitespace-nowrap">
-                        <a href="{{ route('claims.show', $case) }}" class="inline-flex min-h-11 items-center font-semibold tabular text-brand-700 hover:text-brand-800">{{ $case->reference }}</a>
+                        <a href="{{ route('claims.show', $case) }}" class="inline-flex min-h-11 items-center font-semibold tabular text-brand-700 hover:text-ink">{{ $case->reference }}</a>
                     </td>
                     <td class="max-w-[12rem]">
-                        <span class="block truncate font-medium text-stone-900">{{ $case->debtor_name }}</span>
-                        <span class="block truncate text-xs text-stone-500 lg:hidden">{{ $case->school?->name }}</span>
+                        <span class="block truncate font-medium text-ink">{{ $case->debtor_name }}</span>
+                        <span class="block truncate text-xs text-muted lg:hidden">{{ $case->school?->name }}</span>
                     </td>
                     <td class="hidden max-w-[14rem] truncate lg:table-cell">{{ $case->school?->name }}</td>
-                    <td class="whitespace-nowrap text-right font-semibold tabular text-stone-900">{{ $case->amount() }}</td>
+                    <td class="whitespace-nowrap text-right font-semibold tabular text-ink">{{ $case->amount() }}</td>
                     <td><x-ui.badge :tone="$case->stage->tone()">{{ $case->stage->label() }}</x-ui.badge></td>
                     <td class="hidden xl:table-cell">{{ $case->lawyer?->name ?? __('Unassigned') }}</td>
                     <td class="hidden whitespace-nowrap tabular md:table-cell">{{ $next ? $next->scheduled_at->format('j M, g:ia') : '—' }}</td>

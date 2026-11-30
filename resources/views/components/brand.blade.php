@@ -6,13 +6,13 @@
         alt=""
         width="36"
         height="36"
-        @class(['size-9 shrink-0 rounded-full bg-white shadow-sm ring-1 ring-black/5', 'ring-white/20' => $inverse])
+        @class(['size-9 shrink-0 rounded-full bg-white ring-1', 'ring-line' => ! $inverse, 'ring-white/25' => $inverse])
         decoding="async"
     >
     @unless ($compact || $mark)
         <span class="leading-tight">
-            <span @class(['block text-[0.95rem] font-semibold tracking-tight', 'text-stone-900' => ! $inverse, 'text-white' => $inverse])>{{ config('napps.name') }}</span>
-            <span @class(['block text-[0.7rem] font-medium', 'text-stone-500' => ! $inverse, 'text-brand-100' => $inverse])>{{ __('Member Schools') }}</span>
+            <span @class(['block text-[0.95rem] font-bold tracking-tight', 'text-ink' => ! $inverse, 'text-white' => $inverse])>{{ config('napps.name') }}</span>
+            <span @class(['block text-[0.7rem] font-medium', 'text-muted' => ! $inverse, 'text-white/60' => $inverse])>{{ __('Member Schools') }}</span>
         </span>
     @endunless
 </span>

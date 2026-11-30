@@ -11,8 +11,8 @@
             <x-ui.button type="submit" class="w-full" size="lg">{{ __('Confirm') }}</x-ui.button>
         </form>
 
-        <div class="my-6 flex items-center gap-3 text-xs font-semibold uppercase tracking-wider text-stone-400">
-            <span class="h-px flex-1 bg-stone-200"></span>{{ __('or') }}<span class="h-px flex-1 bg-stone-200"></span>
+        <div class="my-6 flex items-center gap-3 text-xs font-semibold uppercase tracking-wider text-muted">
+            <span class="h-px flex-1 bg-line"></span>{{ __('or') }}<span class="h-px flex-1 bg-line"></span>
         </div>
     @endif
 
@@ -35,7 +35,7 @@
             </x-ui.button>
         </form>
         @error('phone')
-            <p class="mt-3 text-sm font-medium text-red-700">{{ $message }}</p>
+            <p class="mt-3 text-sm font-medium text-danger">{{ $message }}</p>
         @enderror
     @endif
 </x-layouts.auth>

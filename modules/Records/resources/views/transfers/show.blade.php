@@ -1,6 +1,6 @@
 @php
-    $dt = 'text-xs font-semibold uppercase tracking-wider text-stone-500';
-    $dd = 'mt-0.5 text-sm font-medium text-stone-900';
+    $dt = 'text-xs font-semibold uppercase tracking-wider text-muted';
+    $dd = 'mt-0.5 text-sm font-medium text-ink';
     $overdue = $transfer->isOverdue();
 @endphp
 <x-layouts.app :title="__('Transfer clearance')">
@@ -40,7 +40,7 @@
                         @endif
                     </dl>
                     @if ($transfer->response_notes)
-                        <p class="mt-4 whitespace-pre-line rounded-xl bg-stone-50 p-4 text-sm text-stone-700 ring-1 ring-stone-200">{{ $transfer->response_notes }}</p>
+                        <p class="mt-4 whitespace-pre-line rounded-xl bg-canvas p-4 text-sm text-ink border border-line">{{ $transfer->response_notes }}</p>
                     @endif
                 </x-ui.card>
             @endif
@@ -50,28 +50,28 @@
                     <form method="POST" action="{{ route('records.transfers.respond', $transfer) }}" class="space-y-5">
                         @csrf
                         <fieldset>
-                            <legend class="mb-1.5 text-sm font-medium text-stone-800">{{ __('Your answer') }}</legend>
+                            <legend class="mb-1.5 text-sm font-medium text-ink">{{ __('Your answer') }}</legend>
                             <div class="grid gap-2 sm:grid-cols-2">
-                                <label class="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl p-3 ring-1 ring-inset ring-stone-300 has-[:checked]:bg-brand-50 has-[:checked]:ring-brand-600">
+                                <label class="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl p-3 border border-line has-[:checked]:bg-brand-50 has-[:checked]:ring-brand-600">
                                     <input type="radio" name="decision" value="cleared" class="size-5 text-brand-700 focus:ring-brand-600" @checked(old('decision', 'cleared') === 'cleared')>
-                                    <span class="text-sm font-semibold text-stone-800">{{ __('Cleared: nothing owed') }}</span>
+                                    <span class="text-sm font-semibold text-ink">{{ __('Cleared: nothing owed') }}</span>
                                 </label>
-                                <label class="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl p-3 ring-1 ring-inset ring-stone-300 has-[:checked]:bg-red-50 has-[:checked]:ring-red-600">
-                                    <input type="radio" name="decision" value="blocked" class="size-5 text-red-600 focus:ring-red-600" @checked(old('decision') === 'blocked')>
-                                    <span class="text-sm font-semibold text-stone-800">{{ __('Blocked: fees outstanding') }}</span>
+                                <label class="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl p-3 border border-line has-[:checked]:bg-danger-50 has-[:checked]:ring-red-600">
+                                    <input type="radio" name="decision" value="blocked" class="size-5 text-danger focus:ring-red-600" @checked(old('decision') === 'blocked')>
+                                    <span class="text-sm font-semibold text-ink">{{ __('Blocked: fees outstanding') }}</span>
                                 </label>
                             </div>
-                            @error('decision')<p class="mt-1 text-sm font-medium text-red-700">{{ $message }}</p>@enderror
+                            @error('decision')<p class="mt-1 text-sm font-medium text-danger">{{ $message }}</p>@enderror
                         </fieldset>
 
                         <x-ui.input name="outstanding" inputmode="decimal" prefix="₦" :label="__('Amount outstanding')" :value="\App\Support\Money::toNaira($suggested)" :hint="__('Only used when blocking. Pre-filled from the pupil\'s record.')" />
 
                         <div class="space-y-1.5">
-                            <label for="response_notes" class="block text-sm font-medium text-stone-800">{{ __('Notes for the other school') }}</label>
+                            <label for="response_notes" class="block text-sm font-medium text-ink">{{ __('Notes for the other school') }}</label>
                             <textarea id="response_notes" name="response_notes" rows="4" maxlength="2000"
-                                class="block w-full rounded-xl border-0 py-2.5 text-base text-stone-900 shadow-sm ring-1 ring-inset ring-stone-300 focus:ring-2 focus:ring-inset focus:ring-brand-600 sm:text-sm"
+                                class="block w-full rounded-xl border-0 py-2.5 text-base text-ink shadow-sm border border-line focus:ring-2 focus:ring-inset focus:ring-brand-600 sm:text-sm"
                                 placeholder="{{ __('Required when blocking: what is owed and how to settle it.') }}">{{ old('response_notes') }}</textarea>
-                            @error('response_notes')<p class="text-sm font-medium text-red-700">{{ $message }}</p>@enderror
+                            @error('response_notes')<p class="text-sm font-medium text-danger">{{ $message }}</p>@enderror
                         </div>
 
                         <x-ui.button type="submit" icon-right="check">{{ __('Send reply') }}</x-ui.button>
@@ -83,7 +83,7 @@
         <div class="space-y-6">
             @if ($canCancel)
                 <x-ui.side-panel :title="__('Withdraw request')" :description="__('Changed your mind or asked by mistake? Withdraw it before the school replies.')">
-                    <form method="POST" action="{{ route('records.transfers.cancel', $transfer) }}" onsubmit="return confirm('{{ __('Withdraw this request?') }}')">
+                    <form method="POST" action="{{ route('records.transfers.cancel', $transfer) }}" data-confirm="{{ __('Withdraw this request?') }}" data-confirm-action="{{ __('Withdraw request') }}" data-confirm-tone="danger">
                         @csrf
                         <x-ui.button type="submit" variant="secondary" icon="x">{{ __('Withdraw') }}</x-ui.button>
                     </form>

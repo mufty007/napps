@@ -18,19 +18,19 @@
             @php
                 $total = (int) collect($ageing)->sum('kobo');
                 $max = max(1, (int) collect($ageing)->max('kobo'));
-                $colors = ['current' => 'bg-sky-500', '1-30' => 'bg-amber-400', '31-60' => 'bg-amber-500', '61-90' => 'bg-orange-600', '90+' => 'bg-red-600'];
+                $colors = ['current' => 'bg-sky', '1-30' => 'bg-accent-400', '31-60' => 'bg-accent-500', '61-90' => 'bg-gold', '90+' => 'bg-danger'];
             @endphp
             @if ($total === 0)
-                <p class="text-sm text-stone-500">{{ __('Nothing is owed right now.') }}</p>
+                <p class="text-sm text-muted">{{ __('Nothing is owed right now.') }}</p>
             @else
                 <ul class="space-y-3">
                     @foreach ($ageing as $bucket)
                         <li class="grid grid-cols-[6.5rem_minmax(0,1fr)_auto] items-center gap-3 text-sm">
-                            <span class="text-stone-600">{{ $bucket['label'] }}</span>
-                            <span class="h-2.5 overflow-hidden rounded-full bg-stone-100" aria-hidden="true">
+                            <span class="text-muted">{{ $bucket['label'] }}</span>
+                            <span class="h-2.5 overflow-hidden rounded-full bg-chip" aria-hidden="true">
                                 <span class="block h-full rounded-full {{ $colors[$bucket['key']] }}" style="width: {{ $bucket['kobo'] > 0 ? max(3, round($bucket['kobo'] / $max * 100)) : 0 }}%"></span>
                             </span>
-                            <span class="text-right font-semibold tabular text-stone-900">{{ \App\Support\Money::format($bucket['kobo']) }}</span>
+                            <span class="text-right font-semibold tabular text-ink">{{ \App\Support\Money::format($bucket['kobo']) }}</span>
                         </li>
                     @endforeach
                 </ul>

@@ -103,27 +103,52 @@ export function registerCommunity(Alpine) {
         typingTimer: null,
         lastTypedAt: 0,
         channel: null,
+        destroyed: false,
 
         get queued() { return this.outbox.length; },
 
         get seenLabel() {
-            const mine = [...this.$refs.list.querySelectorAll('li.justify-end[data-id]')];
+            const mine = [...this.$refs.list.querySelectorAll('li[data-mine][data-id]')];
             const last = mine.length ? Number(mine[mine.length - 1].dataset.id) : null;
             if (last === null || this.seenUpTo === null || this.seenUpTo === undefined) return '';
             return this.seenUpTo >= last ? 'Seen' : '';
         },
 
         init() {
+            this.regroup();
             this.scrollDown(true);
             this.$watch('draft', (value) => store.set(`napps.chat.draft.${options.id}`, value));
-            window.addEventListener('online', () => this.flush());
+            // Page-level listeners are removed in destroy(): with soft navigation
+            // (navigate.js) the chat can leave the page without a reload.
+            this.onOnline = () => this.flush();
+            window.addEventListener('online', this.onOnline);
             if (this.outbox.length) this.flush();
 
             // Poll while the tab is visible (slower when hidden). Reverb, when
             // configured, makes updates instant; polling stays as a safety net.
-            const tick = () => { this.fetchNew(); this.timer = setTimeout(tick, document.hidden ? 20000 : (this.channel ? 15000 : 4000)); };
+            // Quiet chats back off from 4s to 20s so an idle tab costs little;
+            // new messages, sending or typing bring it back to 4s.
+            this.quietPolls = 0;
+            const delay = () => {
+                if (document.hidden) return 30000;
+                if (this.channel) return 20000;
+                return Math.min(20000, 4000 * (1 + Math.floor(this.quietPolls / 3)));
+            };
+            const tick = async () => {
+                if (this.destroyed) return;
+                const found = await this.fetchNew();
+                this.quietPolls = found ? 0 : this.quietPolls + 1;
+                if (!this.destroyed) this.timer = setTimeout(tick, delay());
+            };
             this.timer = setTimeout(tick, 4000);
-            document.addEventListener('visibilitychange', () => { if (!document.hidden) this.fetchNew(); });
+            this.wake = () => {
+                if (this.destroyed) return;
+                this.quietPolls = 0;
+                clearTimeout(this.timer);
+                this.timer = setTimeout(tick, 4000);
+            };
+            this.onVisible = () => { if (!document.hidden) this.wake(); };
+            document.addEventListener('visibilitychange', this.onVisible);
 
             if (options.realtime && window.connectEcho) {
                 window.connectEcho().then((echo) => {
@@ -134,7 +159,14 @@ export function registerCommunity(Alpine) {
             }
         },
 
-        destroy() { clearTimeout(this.timer); },
+        destroy() {
+            this.destroyed = true;
+            clearTimeout(this.timer);
+            clearTimeout(this.typingTimer);
+            window.removeEventListener('online', this.onOnline);
+            document.removeEventListener('visibilitychange', this.onVisible);
+            if (this.channel && window.Echo) window.Echo.leave(`community.conversation.${options.id}`);
+        },
 
         nearBottom() {
             const s = this.$refs.scroller;
@@ -151,18 +183,52 @@ export function registerCommunity(Alpine) {
             const template = document.createElement('template');
             template.innerHTML = html.trim();
             template.content.querySelectorAll('li[data-id]').forEach((li) => {
-                if (!this.$refs.list.querySelector(`li[data-id="${li.dataset.id}"]`)) this.$refs.list.appendChild(li);
+                if (this.$refs.list.querySelector(`li[data-id="${li.dataset.id}"]`)) return;
+                const days = this.$refs.list.querySelectorAll('li[data-day]:not([data-id])');
+                if (li.dataset.day && days[days.length - 1]?.dataset.day !== li.dataset.day) {
+                    this.$refs.list.appendChild(this.dayDivider(li.dataset.day));
+                }
+                this.$refs.list.appendChild(li);
             });
+            this.regroup();
             if (stick) this.scrollDown(true);
         },
 
+        // Slack-style runs: the same person within five minutes shares one header.
+        regroup() {
+            let previous = null;
+            this.$refs.list.querySelectorAll(':scope > li').forEach((li) => {
+                if (!li.dataset.id) { previous = null; return; }
+                const compact = previous !== null
+                    && previous.dataset.sender === li.dataset.sender
+                    && Number(li.dataset.at) - Number(previous.dataset.at) < 300;
+                li.toggleAttribute('data-compact', compact);
+                previous = li;
+            });
+        },
+
+        dayDivider(day) {
+            const li = document.createElement('li');
+            li.dataset.day = day;
+            li.setAttribute('role', 'separator');
+            li.className = 'relative my-4 flex justify-center';
+            li.innerHTML = '<span class="absolute inset-x-0 top-1/2 h-px bg-line" aria-hidden="true"></span><span class="relative rounded-full border border-line bg-white px-3 py-1 text-xs font-semibold text-ink"></span>';
+            li.lastElementChild.textContent = options.labels?.today ?? 'Today';
+            li.setAttribute('aria-label', li.lastElementChild.textContent);
+            return li;
+        },
+
+        // Returns true when new messages arrived (the poller uses it to back off).
         async fetchNew() {
             try {
                 const data = await request(`${options.pollUrl}?after=${this.lastId}`);
                 if (data.html) this.append(data.html);
                 this.lastId = Math.max(this.lastId, data.last_id ?? 0);
                 this.seenUpTo = data.seen_up_to;
-            } catch { /* offline: try again on the next tick */ }
+                return Boolean(data.html);
+            } catch {
+                return false; // offline: try again on the next tick
+            }
         },
 
         pickPhoto(event) {
@@ -197,6 +263,7 @@ export function registerCommunity(Alpine) {
             if ((!body && !this.photo) || this.sending) return;
             this.sending = true;
             this.error = '';
+            this.wake?.(); // replies usually follow quickly
 
             // Photos go straight up (too big for the offline outbox).
             if (this.photo) {
@@ -250,6 +317,7 @@ export function registerCommunity(Alpine) {
         },
 
         typed() {
+            if (this.quietPolls > 2) this.wake?.(); // someone is active here: poll briskly again
             if (!options.typing || !this.channel || Date.now() - this.lastTypedAt < 2500) return;
             this.lastTypedAt = Date.now();
             this.channel.whisper('typing', { name: document.querySelector('[data-user-name]')?.dataset.userName ?? 'Someone' });

@@ -1,20 +1,30 @@
 @props(['tone' => 'neutral', 'dot' => false])
 @php
+    // Semantic names (success/warning/info) and palette names (naija/gold/sky/chip) are interchangeable.
+    $aliases = ['chip' => 'neutral', 'naija' => 'success', 'gold' => 'warning', 'sky' => 'info'];
+    $tone = $aliases[$tone] ?? $tone;
+
     $tones = [
-        'neutral' => 'bg-stone-100 text-stone-700 ring-stone-200',
-        'brand' => 'bg-brand-50 text-brand-800 ring-brand-200',
-        'success' => 'bg-emerald-50 text-emerald-800 ring-emerald-200',
-        'warning' => 'bg-amber-50 text-amber-800 ring-amber-200',
-        'danger' => 'bg-red-50 text-red-800 ring-red-200',
-        'info' => 'bg-sky-50 text-sky-800 ring-sky-200',
+        'neutral' => 'bg-chip text-muted',
+        'brand' => 'bg-brand-50 text-brand-700',
+        'success' => 'bg-naija-50 text-naija-700',
+        'warning' => 'bg-gold-50 text-gold',
+        'danger' => 'bg-danger-50 text-danger',
+        'info' => 'bg-sky-50 text-sky',
+        'ink' => 'bg-ink text-white',
     ];
     $dots = [
-        'neutral' => 'bg-stone-400', 'brand' => 'bg-brand-500', 'success' => 'bg-emerald-500',
-        'warning' => 'bg-amber-500', 'danger' => 'bg-red-500', 'info' => 'bg-sky-500',
+        'neutral' => 'bg-placeholder',
+        'brand' => 'bg-brand-600',
+        'success' => 'bg-naija',
+        'warning' => 'bg-accent-500',
+        'danger' => 'bg-danger',
+        'info' => 'bg-sky',
+        'ink' => 'bg-white',
     ];
 @endphp
 
-<span {{ $attributes->class('inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset '.($tones[$tone] ?? $tones['neutral'])) }}>
+<span {{ $attributes->class('inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold whitespace-nowrap '.($tones[$tone] ?? $tones['neutral'])) }}>
     @if ($dot)<span class="size-1.5 rounded-full {{ $dots[$tone] ?? $dots['neutral'] }}" aria-hidden="true"></span>@endif
     {{ $slot }}
 </span>

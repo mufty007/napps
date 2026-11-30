@@ -55,7 +55,7 @@
         </x-ui.card>
     @else
         <x-ui.table>
-            <x-slot:toolbar><span class="font-semibold text-stone-900">{{ trans_choice(':count lease|:count leases', $leases->total()) }}</span></x-slot:toolbar>
+            <x-slot:toolbar><span class="font-semibold text-ink">{{ trans_choice(':count lease|:count leases', $leases->total()) }}</span></x-slot:toolbar>
             <x-slot:head>
                 <th scope="col">{{ __('Property') }}</th>
                 <th scope="col" class="hidden md:table-cell">{{ __('School') }}</th>
@@ -71,14 +71,14 @@
                 @endphp
                 <tr>
                     <td class="max-w-[14rem]">
-                        <a href="{{ route('leases.show', $lease) }}" class="inline-flex min-h-11 max-w-full items-center truncate font-semibold text-brand-700 hover:text-brand-800">{{ \Illuminate\Support\Str::limit($lease->property_address, 50) }}</a>
-                        <span class="block truncate text-xs text-stone-500 md:hidden">{{ $lease->school?->name }}</span>
+                        <a href="{{ route('leases.show', $lease) }}" class="inline-flex min-h-11 max-w-full items-center truncate font-semibold text-brand-700 hover:text-ink">{{ \Illuminate\Support\Str::limit($lease->property_address, 50) }}</a>
+                        <span class="block truncate text-xs text-muted md:hidden">{{ $lease->school?->name }}</span>
                     </td>
                     <td class="hidden max-w-[14rem] truncate md:table-cell">{{ $lease->school?->name }}</td>
                     <td class="hidden max-w-[12rem] truncate lg:table-cell">{{ $lease->landlord_name }}</td>
                     <td class="hidden whitespace-nowrap text-right tabular sm:table-cell">
-                        <span class="font-semibold text-stone-900">{{ $lease->rent() }}</span>
-                        <span class="block text-xs text-stone-500">{{ $lease->rent_frequency->perLabel() }}</span>
+                        <span class="font-semibold text-ink">{{ $lease->rent() }}</span>
+                        <span class="block text-xs text-muted">{{ $lease->rent_frequency->perLabel() }}</span>
                     </td>
                     <td class="whitespace-nowrap tabular">
                         {{ $lease->end_date->format('j M Y') }}

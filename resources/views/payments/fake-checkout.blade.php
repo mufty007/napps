@@ -3,10 +3,10 @@
     :heading="__('Test checkout')"
     :subheading="__('Payments are simulated on this server. No money moves.')"
 >
-    <div class="rounded-2xl bg-stone-50 p-5 ring-1 ring-stone-200">
-        <p class="text-sm text-stone-500">{{ __('Amount') }}</p>
-        <p class="mt-1 text-3xl font-semibold tracking-tight text-stone-900 tabular">{{ \App\Support\Money::format($transaction->amount_kobo) }}</p>
-        <p class="mt-3 break-all text-xs text-stone-500">{{ __('Reference') }}: <span class="font-mono">{{ $transaction->reference }}</span></p>
+    <div class="rounded-2xl bg-canvas p-5 border border-line">
+        <p class="text-sm text-muted">{{ __('Amount') }}</p>
+        <p class="mt-1 text-3xl font-semibold tracking-tight text-ink tabular">{{ \App\Support\Money::format($transaction->amount_kobo) }}</p>
+        <p class="mt-3 break-all text-xs text-muted">{{ __('Reference') }}: <span class="font-mono">{{ $transaction->reference }}</span></p>
     </div>
 
     @if ($transaction->status->isFinal())

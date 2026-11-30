@@ -11,8 +11,8 @@
                 <a href="{{ route('events.index', array_filter(['kind' => $value])) }}"
                    @class([
                        'inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold ring-1',
-                       'bg-brand-700 text-white ring-brand-700' => $kind === $value,
-                       'bg-white text-stone-700 ring-stone-200 hover:bg-stone-50' => $kind !== $value,
+                       'bg-brand-700 text-white border-brand-700' => $kind === $value,
+                       'bg-white text-ink ring-line hover:bg-chip' => $kind !== $value,
                    ])>{{ $label }}</a>
             @endforeach
         </div>
@@ -24,7 +24,7 @@
         @else
             <div class="mt-10 space-y-4">
                 @foreach ($events as $event)
-                    <a href="{{ route('events.show', $event) }}" class="flex flex-col gap-3 rounded-2xl bg-white p-5 ring-1 ring-stone-200 transition hover:ring-brand-300 sm:flex-row sm:items-center sm:justify-between" x-reveal>
+                    <a href="{{ route('events.show', $event) }}" class="flex flex-col gap-3 rounded-2xl bg-white p-5 border border-line transition hover:ring-brand-300 sm:flex-row sm:items-center sm:justify-between" x-reveal>
                         <div>
                             <div class="flex flex-wrap items-center gap-2">
                                 <x-ui.badge tone="brand">{{ $event->kindLabel() }}</x-ui.badge>
@@ -32,12 +32,12 @@
                                     <x-ui.badge>{{ __('Online') }}</x-ui.badge>
                                 @endif
                             </div>
-                            <h2 class="mt-2 text-lg font-semibold text-stone-900">{{ $event->title }}</h2>
-                            <p class="mt-1 text-sm text-stone-600">{{ $event->summary ?: ($event->venue ?: __('Details inside')) }}</p>
+                            <h2 class="mt-2 text-lg font-semibold text-ink">{{ $event->title }}</h2>
+                            <p class="mt-1 text-sm text-muted">{{ $event->summary ?: ($event->venue ?: __('Details inside')) }}</p>
                         </div>
-                        <div class="shrink-0 text-sm font-semibold text-brand-800 sm:text-right">
+                        <div class="shrink-0 text-sm font-semibold text-brand-700 sm:text-right">
                             <p>{{ $event->starts_at->timezone(config('app.timezone'))->format('D, j M Y') }}</p>
-                            <p class="font-medium text-stone-500">{{ $event->starts_at->timezone(config('app.timezone'))->format('g:ia') }}</p>
+                            <p class="font-medium text-muted">{{ $event->starts_at->timezone(config('app.timezone'))->format('g:ia') }}</p>
                         </div>
                     </a>
                 @endforeach

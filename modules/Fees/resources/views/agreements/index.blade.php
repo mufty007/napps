@@ -15,7 +15,7 @@
         </x-ui.card>
     @else
         <x-ui.table>
-            <x-slot:toolbar><span class="font-semibold text-stone-900">{{ trans_choice(':count agreement|:count agreements', $agreements->total()) }}</span></x-slot:toolbar>
+            <x-slot:toolbar><span class="font-semibold text-ink">{{ trans_choice(':count agreement|:count agreements', $agreements->total()) }}</span></x-slot:toolbar>
             <x-slot:head>
                 <th scope="col">{{ __('Child') }}</th>
                 <th scope="col" class="hidden sm:table-cell">{{ __('Parent') }}</th>
@@ -25,7 +25,7 @@
             </x-slot:head>
             @foreach ($agreements as $agreement)
                 <tr>
-                    <td class="font-semibold text-stone-900">{{ $agreement->student_name }}</td>
+                    <td class="font-semibold text-ink">{{ $agreement->student_name }}</td>
                     <td class="hidden sm:table-cell">{{ $agreement->guardian?->name }}</td>
                     <td class="hidden whitespace-nowrap tabular md:table-cell">{{ $agreement->signed_at->format('j M Y') }}</td>
                     <td>

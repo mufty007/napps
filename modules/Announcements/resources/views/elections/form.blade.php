@@ -29,15 +29,15 @@
                 <div class="space-y-5">
                     <x-ui.input name="title" :label="__('Position or title')" :value="$election->title" :placeholder="__('e.g. Chapter chairman 2026')" required maxlength="180" />
                     <div class="space-y-1.5">
-                        <label for="description" class="block text-sm font-medium text-stone-800">{{ __('About this election (optional)') }}</label>
-                        <textarea id="description" name="description" rows="4" maxlength="5000" class="block w-full rounded-xl border-0 py-2.5 text-base text-stone-900 shadow-sm ring-1 ring-inset ring-stone-300 focus:ring-2 focus:ring-inset focus:ring-brand-600 sm:text-sm">{{ old('description', $election->description) }}</textarea>
+                        <label for="description" class="block text-sm font-medium text-ink">{{ __('About this election (optional)') }}</label>
+                        <textarea id="description" name="description" rows="4" maxlength="5000" class="block w-full rounded-xl border-0 py-2.5 text-base text-ink shadow-sm border border-line focus:ring-2 focus:ring-inset focus:ring-brand-600 sm:text-sm">{{ old('description', $election->description) }}</textarea>
                     </div>
                     @if ($draft && ! $editing)
                         <x-ui.select name="area" :label="__('Who votes')" :value="$areaKey" :options="$areas" :hint="__('Active member schools in this chapter or state, one vote each.')" required />
                     @elseif ($editing)
                         <div>
-                            <p class="text-sm font-medium text-stone-800">{{ __('Who votes') }}</p>
-                            <p class="mt-1 text-sm text-stone-600">{{ $election->electorateLabel() }}</p>
+                            <p class="text-sm font-medium text-ink">{{ __('Who votes') }}</p>
+                            <p class="mt-1 text-sm text-muted">{{ $election->electorateLabel() }}</p>
                         </div>
                     @endif
                     <x-ui.input name="closes_at" type="datetime-local" :label="__('Voting closes (optional)')" :value="$election->closes_at?->timezone(config('app.timezone'))->format('Y-m-d\TH:i')" />
@@ -58,16 +58,16 @@
                     @else
                         <ul class="space-y-3">
                             @foreach ($candidates as $candidate)
-                                <li class="flex items-start justify-between gap-3 rounded-xl bg-stone-50 p-4 ring-1 ring-stone-200">
+                                <li class="flex items-start justify-between gap-3 rounded-xl bg-canvas p-4 border border-line">
                                     <div class="min-w-0">
-                                        <p class="font-semibold text-stone-900">{{ $candidate->name }}</p>
-                                        @if ($candidate->school)<p class="text-xs text-stone-500">{{ $candidate->school->name }}</p>@endif
-                                        @if ($candidate->statement)<p class="mt-2 whitespace-pre-wrap text-sm text-stone-700">{{ $candidate->statement }}</p>@endif
+                                        <p class="font-semibold text-ink">{{ $candidate->name }}</p>
+                                        @if ($candidate->school)<p class="text-xs text-muted">{{ $candidate->school->name }}</p>@endif
+                                        @if ($candidate->statement)<p class="mt-2 whitespace-pre-wrap text-sm text-ink">{{ $candidate->statement }}</p>@endif
                                     </div>
                                     @if ($draft)
                                         <form method="POST" action="{{ route('elections.candidates.destroy', [$election, $candidate]) }}">
                                             @csrf @method('DELETE')
-                                            <button type="submit" class="flex size-11 items-center justify-center rounded-xl text-red-600 hover:bg-red-50">
+                                            <button type="submit" class="flex size-11 items-center justify-center rounded-xl text-danger hover:bg-danger-50">
                                                 <x-ui.icon name="trash-2" /><span class="sr-only">{{ __('Remove candidate') }}</span>
                                             </button>
                                         </form>
@@ -85,8 +85,8 @@
                             <x-ui.input name="name" :label="__('Name')" maxlength="120" required />
                             <x-ui.select name="school_id" :label="__('School (optional)')" :options="$schools->pluck('name', 'id')->all()" :placeholder="__('No school')" />
                             <div class="space-y-1.5">
-                                <label for="statement" class="block text-sm font-medium text-stone-800">{{ __('Statement (optional)') }}</label>
-                                <textarea id="statement" name="statement" rows="3" maxlength="2000" class="block w-full rounded-xl border-0 py-2.5 text-base text-stone-900 shadow-sm ring-1 ring-inset ring-stone-300 focus:ring-2 focus:ring-inset focus:ring-brand-600 sm:text-sm">{{ old('statement') }}</textarea>
+                                <label for="statement" class="block text-sm font-medium text-ink">{{ __('Statement (optional)') }}</label>
+                                <textarea id="statement" name="statement" rows="3" maxlength="2000" class="block w-full rounded-xl border-0 py-2.5 text-base text-ink shadow-sm border border-line focus:ring-2 focus:ring-inset focus:ring-brand-600 sm:text-sm">{{ old('statement') }}</textarea>
                             </div>
                             <x-ui.button type="submit" icon="plus">{{ __('Add candidate') }}</x-ui.button>
                         </form>
@@ -98,12 +98,12 @@
                                 @csrf
                                 <x-ui.button type="submit" icon-right="send">{{ __('Open voting') }}</x-ui.button>
                             </form>
-                            <form method="POST" action="{{ route('elections.destroy', $election) }}" onsubmit="return confirm(@js(__('Delete this election?')))">
+                            <form method="POST" action="{{ route('elections.destroy', $election) }}" data-confirm="{{ __('Delete this election?') }}" data-confirm-action="{{ __('Delete election') }}" data-confirm-tone="danger">
                                 @csrf @method('DELETE')
-                                <x-ui.button type="submit" variant="ghost" icon="trash-2" class="text-red-700">{{ __('Delete') }}</x-ui.button>
+                                <x-ui.button type="submit" variant="ghost" icon="trash-2" class="text-danger">{{ __('Delete') }}</x-ui.button>
                             </form>
                         </div>
-                        <p class="mt-3 text-sm text-stone-500">{{ __('Once voting opens, candidates are locked.') }}</p>
+                        <p class="mt-3 text-sm text-muted">{{ __('Once voting opens, candidates are locked.') }}</p>
                     </x-ui.card>
                 @endif
             </div>

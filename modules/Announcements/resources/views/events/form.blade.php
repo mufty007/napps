@@ -25,21 +25,21 @@
                 <x-ui.input name="venue" :label="__('Venue')" :value="old('venue', $event->venue)" />
                 <x-ui.input name="online_url" type="url" :label="__('Online link (for webinars)')" :value="old('online_url', $event->online_url)" placeholder="https://" />
                 <div>
-                    <label for="body" class="block text-sm font-medium text-stone-800">{{ __('Details') }}</label>
-                    <textarea id="body" name="body" rows="8" class="mt-1.5 block w-full rounded-xl border-0 py-2.5 text-base text-stone-900 shadow-sm ring-1 ring-inset ring-stone-300 focus:ring-2 focus:ring-inset focus:ring-brand-600 sm:text-sm">{{ old('body', $event->body) }}</textarea>
+                    <label for="body" class="block text-sm font-medium text-ink">{{ __('Details') }}</label>
+                    <textarea id="body" name="body" rows="8" class="mt-1.5 block w-full rounded-xl border-0 py-2.5 text-base text-ink shadow-sm border border-line focus:ring-2 focus:ring-inset focus:ring-brand-600 sm:text-sm">{{ old('body', $event->body) }}</textarea>
                 </div>
                 <div>
-                    <label for="agenda" class="block text-sm font-medium text-stone-800">{{ __('Agenda') }}</label>
-                    <textarea id="agenda" name="agenda" rows="5" aria-describedby="agenda-hint" placeholder="09:00 | Registration&#10;10:00 | Opening and welcome&#10;12:30 | Lunch" class="mt-1.5 block w-full rounded-xl border-0 py-2.5 text-base text-stone-900 shadow-sm ring-1 ring-inset ring-stone-300 focus:ring-2 focus:ring-inset focus:ring-brand-600 sm:text-sm">{{ old('agenda', $event->agendaText()) }}</textarea>
-                    <p id="agenda-hint" class="mt-1 text-sm text-stone-500">{{ __('One item per line, as "time | title". The time is optional.') }}</p>
-                    @error('agenda') <p class="mt-1 text-sm font-medium text-red-700">{{ $message }}</p> @enderror
+                    <label for="agenda" class="block text-sm font-medium text-ink">{{ __('Agenda') }}</label>
+                    <textarea id="agenda" name="agenda" rows="5" aria-describedby="agenda-hint" placeholder="09:00 | Registration&#10;10:00 | Opening and welcome&#10;12:30 | Lunch" class="mt-1.5 block w-full rounded-xl border-0 py-2.5 text-base text-ink shadow-sm border border-line focus:ring-2 focus:ring-inset focus:ring-brand-600 sm:text-sm">{{ old('agenda', $event->agendaText()) }}</textarea>
+                    <p id="agenda-hint" class="mt-1 text-sm text-muted">{{ __('One item per line, as "time | title". The time is optional.') }}</p>
+                    @error('agenda') <p class="mt-1 text-sm font-medium text-danger">{{ $message }}</p> @enderror
                 </div>
                 @if ($event->exists)
                     <div>
-                        <label for="minutes" class="block text-sm font-medium text-stone-800">{{ __('Minutes') }}</label>
-                        <textarea id="minutes" name="minutes" rows="8" aria-describedby="minutes-hint" class="mt-1.5 block w-full rounded-xl border-0 py-2.5 text-base text-stone-900 shadow-sm ring-1 ring-inset ring-stone-300 focus:ring-2 focus:ring-inset focus:ring-brand-600 sm:text-sm">{{ old('minutes', $event->minutes) }}</textarea>
-                        <p id="minutes-hint" class="mt-1 text-sm text-stone-500">{{ __('Add after the meeting. Shown to signed-in members on the event page.') }}</p>
-                        @error('minutes') <p class="mt-1 text-sm font-medium text-red-700">{{ $message }}</p> @enderror
+                        <label for="minutes" class="block text-sm font-medium text-ink">{{ __('Minutes') }}</label>
+                        <textarea id="minutes" name="minutes" rows="8" aria-describedby="minutes-hint" class="mt-1.5 block w-full rounded-xl border-0 py-2.5 text-base text-ink shadow-sm border border-line focus:ring-2 focus:ring-inset focus:ring-brand-600 sm:text-sm">{{ old('minutes', $event->minutes) }}</textarea>
+                        <p id="minutes-hint" class="mt-1 text-sm text-muted">{{ __('Add after the meeting. Shown to signed-in members on the event page.') }}</p>
+                        @error('minutes') <p class="mt-1 text-sm font-medium text-danger">{{ $message }}</p> @enderror
                     </div>
                 @endif
                 <input type="hidden" name="audience" value="public">

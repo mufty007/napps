@@ -36,7 +36,7 @@
     </div>
 
     @if ($charge->shares())
-        <p class="mt-4 text-sm text-stone-600">
+        <p class="mt-4 text-sm text-muted">
             {{ __('Split') }}:
             {{ collect($charge->shares())->map(fn ($percent, $level) => \App\Enums\ScopeLevel::from($level)->label().' '.$percent.'%')->implode(' · ') }}
         </p>
@@ -65,15 +65,15 @@
                         <tr>
                             <td>
                                 @can('org.view')
-                                    <a href="{{ route('membership.schools.show', $due->school_id) }}" class="font-semibold text-stone-900 hover:text-brand-700">{{ $due->school?->name }}</a>
+                                    <a href="{{ route('membership.schools.show', $due->school_id) }}" class="font-semibold text-ink hover:text-brand-700">{{ $due->school?->name }}</a>
                                 @else
-                                    <span class="font-semibold text-stone-900">{{ $due->school?->name }}</span>
+                                    <span class="font-semibold text-ink">{{ $due->school?->name }}</span>
                                 @endcan
                             </td>
                             <td class="hidden sm:table-cell">{{ $due->school?->chapter?->name }}</td>
                             <td>
                                 <x-ui.badge :tone="$due->isOverdue() ? 'danger' : $due->status->tone()">{{ $due->isOverdue() ? __('Overdue') : $due->status->label() }}</x-ui.badge>
-                                @if ($due->paid_at)<span class="ml-1 text-xs text-stone-500">{{ $due->paid_at->format('j M') }}</span>@endif
+                                @if ($due->paid_at)<span class="ml-1 text-xs text-muted">{{ $due->paid_at->format('j M') }}</span>@endif
                             </td>
                         </tr>
                     @endforeach
@@ -84,14 +84,14 @@
     @endif
 
     @can('cancel', $charge)
-        <div class="mt-8 border-t border-stone-200 pt-6">
-            <x-ui.button variant="ghost" class="text-red-700 hover:bg-red-50" icon="trash-2" x-on:click="$dispatch('open-modal', 'cancel')">
+        <div class="mt-8 border-t border-line pt-6">
+            <x-ui.button variant="ghost" class="text-danger hover:bg-danger-50" icon="trash-2" x-on:click="$dispatch('open-modal', 'cancel')">
                 {{ $charge->isIssued() ? __('Withdraw this charge') : __('Delete draft') }}
             </x-ui.button>
         </div>
 
         <x-ui.modal name="cancel" :title="$charge->isIssued() ? __('Withdraw :title?', ['title' => $charge->title]) : __('Delete this draft?')">
-            <p class="text-sm text-stone-600">
+            <p class="text-sm text-muted">
                 {{ $charge->isIssued()
                     ? __('Unpaid bills are cancelled and schools stop owing them. Payments already made stay on record and are not refunded automatically.')
                     : __('The draft is set aside. Nothing was billed.') }}
@@ -106,7 +106,7 @@
 
     @can('issue', $charge)
         <x-ui.modal name="issue" :title="__('Issue :title?', ['title' => $charge->title])">
-            <p class="text-sm text-stone-600">
+            <p class="text-sm text-muted">
                 {{ trans_choice(':count member school will be billed :amount, due :date, and its proprietor gets an SMS.|:count member schools will each be billed :amount, due :date, and their proprietors get an SMS.', $schoolsToBill, [
                     'amount' => \App\Support\Money::format($charge->amount_kobo),
                     'date' => $charge->due_date->format('j M Y'),

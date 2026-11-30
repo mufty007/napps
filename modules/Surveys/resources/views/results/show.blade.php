@@ -24,7 +24,7 @@
 
     <div class="mb-6 grid gap-6 xl:grid-cols-2">
         <x-ui.table>
-            <x-slot:toolbar><span class="font-semibold text-stone-900">{{ __('By chapter') }}</span></x-slot:toolbar>
+            <x-slot:toolbar><span class="font-semibold text-ink">{{ __('By chapter') }}</span></x-slot:toolbar>
             <x-slot:head>
                 <th>{{ __('Chapter') }}</th>
                 <th>{{ __('State') }}</th>
@@ -34,19 +34,19 @@
             </x-slot:head>
             @forelse ($coverage['chapters'] as $row)
                 <tr>
-                    <td class="font-semibold text-stone-900">{{ $row['chapter'] }}</td>
+                    <td class="font-semibold text-ink">{{ $row['chapter'] }}</td>
                     <td>{{ $row['state'] }}</td>
                     <td class="text-right tabular">{{ $row['schools'] }}</td>
                     <td class="text-right tabular">{{ $row['responded'] }}</td>
                     <td class="text-right tabular">{{ $row['rate'] }}%</td>
                 </tr>
             @empty
-                <tr><td colspan="5" class="text-center text-stone-500">{{ __('No schools in this audience yet.') }}</td></tr>
+                <tr><td colspan="5" class="text-center text-muted">{{ __('No schools in this audience yet.') }}</td></tr>
             @endforelse
         </x-ui.table>
 
         <x-ui.table>
-            <x-slot:toolbar><span class="font-semibold text-stone-900">{{ __('By state') }}</span></x-slot:toolbar>
+            <x-slot:toolbar><span class="font-semibold text-ink">{{ __('By state') }}</span></x-slot:toolbar>
             <x-slot:head>
                 <th>{{ __('State') }}</th>
                 <th class="text-right">{{ __('Schools') }}</th>
@@ -55,13 +55,13 @@
             </x-slot:head>
             @forelse ($coverage['states'] as $row)
                 <tr>
-                    <td class="font-semibold text-stone-900">{{ $row['state'] }}</td>
+                    <td class="font-semibold text-ink">{{ $row['state'] }}</td>
                     <td class="text-right tabular">{{ $row['schools'] }}</td>
                     <td class="text-right tabular">{{ $row['responded'] }}</td>
                     <td class="text-right tabular">{{ $row['rate'] }}%</td>
                 </tr>
             @empty
-                <tr><td colspan="4" class="text-center text-stone-500">{{ __('No schools in this audience yet.') }}</td></tr>
+                <tr><td colspan="4" class="text-center text-muted">{{ __('No schools in this audience yet.') }}</td></tr>
             @endforelse
         </x-ui.table>
     </div>
@@ -70,23 +70,23 @@
         @foreach ($questions as $question)
             @php $summary = $summaries[$question->id]; @endphp
             <x-ui.card>
-                <p class="text-xs font-semibold uppercase tracking-wider text-stone-500">{{ __('Question :n', ['n' => $loop->iteration]) }} · {{ $question->typeLabel() }}</p>
-                <h2 class="mt-1 text-base font-semibold text-stone-900">{{ $question->prompt }}</h2>
-                <p class="mt-1 text-sm text-stone-500">{{ trans_choice(':count answer|:count answers', $summary['count']) }}</p>
+                <p class="text-xs font-semibold uppercase tracking-wider text-muted">{{ __('Question :n', ['n' => $loop->iteration]) }} · {{ $question->typeLabel() }}</p>
+                <h2 class="mt-1 text-base font-semibold text-ink">{{ $question->prompt }}</h2>
+                <p class="mt-1 text-sm text-muted">{{ trans_choice(':count answer|:count answers', $summary['count']) }}</p>
 
                 <div class="mt-4">
                     @if (in_array($question->type, ['mc', 'scale'], true))
                         @if ($question->type === 'scale' && $summary['average'] !== null)
-                            <p class="mb-3 text-sm text-stone-700">{{ __('Average') }}: <span class="font-semibold tabular">{{ $summary['average'] }}</span></p>
+                            <p class="mb-3 text-sm text-ink">{{ __('Average') }}: <span class="font-semibold tabular">{{ $summary['average'] }}</span></p>
                         @endif
                         <ul class="space-y-2.5">
                             @foreach ($summary['rows'] as $row)
                                 <li>
                                     <div class="flex items-baseline justify-between gap-3 text-sm">
-                                        <span class="text-stone-800">{{ $row['label'] }}</span>
-                                        <span class="tabular text-stone-500">{{ $row['count'] }} · {{ $row['percent'] }}%</span>
+                                        <span class="text-ink">{{ $row['label'] }}</span>
+                                        <span class="tabular text-muted">{{ $row['count'] }} · {{ $row['percent'] }}%</span>
                                     </div>
-                                    <div class="mt-1 h-2 overflow-hidden rounded-full bg-stone-100" role="img" aria-label="{{ $row['label'] }}: {{ $row['percent'] }}%">
+                                    <div class="mt-1 h-2 overflow-hidden rounded-full bg-chip" role="img" aria-label="{{ $row['label'] }}: {{ $row['percent'] }}%">
                                         <div class="h-full rounded-full bg-brand-600" style="width: {{ $row['percent'] }}%"></div>
                                     </div>
                                 </li>
@@ -96,24 +96,24 @@
                         @if ($summary['count'] > 0)
                             <dl class="grid grid-cols-2 gap-4 sm:grid-cols-4">
                                 @foreach ([__('Average') => $summary['average'], __('Lowest') => $summary['min'], __('Highest') => $summary['max'], __('Total') => $summary['sum']] as $label => $number)
-                                    <div class="rounded-xl bg-stone-50 p-3 ring-1 ring-stone-200">
-                                        <dt class="text-xs font-semibold uppercase tracking-wider text-stone-500">{{ $label }}</dt>
-                                        <dd class="mt-1 text-lg font-semibold text-stone-900 tabular">{{ number_format((float) $number, 2) }}</dd>
+                                    <div class="rounded-xl bg-canvas p-3 border border-line">
+                                        <dt class="text-xs font-semibold uppercase tracking-wider text-muted">{{ $label }}</dt>
+                                        <dd class="mt-1 text-lg font-semibold text-ink tabular">{{ number_format((float) $number, 2) }}</dd>
                                     </div>
                                 @endforeach
                             </dl>
                         @endif
                     @else
                         @if ($summary['answers'] === [])
-                            <p class="text-sm text-stone-500">{{ __('No written answers yet.') }}</p>
+                            <p class="text-sm text-muted">{{ __('No written answers yet.') }}</p>
                         @else
                             <ul class="space-y-2">
                                 @foreach ($summary['answers'] as $text)
-                                    <li class="whitespace-pre-wrap rounded-xl bg-stone-50 px-4 py-3 text-sm text-stone-800 ring-1 ring-stone-200">{{ $text }}</li>
+                                    <li class="whitespace-pre-wrap rounded-xl bg-canvas px-4 py-3 text-sm text-ink border border-line">{{ $text }}</li>
                                 @endforeach
                             </ul>
                             @if ($summary['count'] > count($summary['answers']))
-                                <p class="mt-2 text-xs text-stone-500">{{ __('Showing the latest :n. Export the CSV for every answer.', ['n' => count($summary['answers'])]) }}</p>
+                                <p class="mt-2 text-xs text-muted">{{ __('Showing the latest :n. Export the CSV for every answer.', ['n' => count($summary['answers'])]) }}</p>
                             @endif
                         @endif
                     @endif

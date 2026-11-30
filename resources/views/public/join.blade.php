@@ -1,11 +1,16 @@
 <x-layouts.public :title="__('Join NAPPS')">
-    <section class="relative overflow-hidden bg-brand-900 text-white">
+    <section class="relative overflow-hidden bg-canvas">
+        <div
+            class="pointer-events-none absolute inset-0"
+            style="background: radial-gradient(55% 60% at 90% 0%, color-mix(in oklch, var(--color-brand-600) 12%, transparent), transparent 70%);"
+            aria-hidden="true"
+        ></div>
         <div class="relative mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
             <div class="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
-                <div class="max-w-2xl">
-                    <p class="text-sm font-semibold text-brand-100">{{ __('School membership') }}</p>
-                    <h1 class="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">{{ __('Join your state hub and chapter') }}</h1>
-                    <p class="mt-4 text-lg text-brand-100">
+                <div class="max-w-2xl" data-enter>
+                    <p class="kicker">{{ __('School membership') }}</p>
+                    <h1 class="display-2 mt-4 text-ink">{{ __('Join your state hub and chapter') }}</h1>
+                    <p class="mt-5 text-lg leading-relaxed text-muted">
                         {{ __('Private schools join NAPPS through the chapter that covers their state and LGA. Your chapter verifies the school, your state approves it, and you receive a digital membership certificate.') }}
                     </p>
                 </div>
@@ -14,19 +19,19 @@
         </div>
     </section>
 
-    <section class="mx-auto max-w-6xl px-4 py-14 sm:px-6">
-        <h2 class="text-2xl font-semibold tracking-tight text-stone-900">{{ __('How registration works') }}</h2>
-        <ol class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+    <section class="mx-auto max-w-6xl px-4 pb-16 pt-4 sm:px-6 sm:pb-20">
+        <h2 class="text-2xl font-bold tracking-tight text-ink">{{ __('How registration works') }}</h2>
+        <ol class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             @foreach ([
                 ['1', __('Create your account'), __('Proprietors and school staff sign up with a phone number. Parents are added by their chapter — they do not self-register.')],
                 ['2', __('Pick state & chapter'), __('Choose your state hub, then the chapter that covers your school\'s LGA.')],
                 ['3', __('Chapter verifies'), __('Your chapter executive checks documents and premises, then verifies the application.')],
                 ['4', __('State approves'), __('Your state executive approves membership. You get a certificate with a QR code parents can scan.')],
-            ] as [$step, $title, $text])
-                <li class="rounded-2xl bg-white p-5 ring-1 ring-stone-200" x-reveal>
-                    <span class="flex size-9 items-center justify-center rounded-full bg-brand-700 text-sm font-bold text-white">{{ $step }}</span>
-                    <h3 class="mt-4 font-semibold text-stone-900">{{ $title }}</h3>
-                    <p class="mt-2 text-sm leading-relaxed text-stone-600">{{ $text }}</p>
+            ] as $i => [$step, $title, $text])
+                <li class="rounded-2xl border border-line bg-white p-5" x-reveal="{{ $i * 40 }}">
+                    <span class="flex size-9 items-center justify-center rounded-full bg-ink text-sm font-bold text-white tabular">{{ $step }}</span>
+                    <h3 class="mt-4 font-semibold text-ink">{{ $title }}</h3>
+                    <p class="mt-2 text-sm leading-relaxed text-muted">{{ $text }}</p>
                 </li>
             @endforeach
         </ol>

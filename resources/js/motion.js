@@ -5,6 +5,7 @@
  *   x-count-up="1234"    count a number up when visible (.currency for ₦)              GSAP
  *   x-pop / x-pop.click  quick scale pop on insert / on click                          Anime.js
  *   $pop(el)             imperative pop
+ *   [data-enter]         children fade/slide up on load (page headers, auth)
  *
  * GSAP and Anime.js load on first use only, so pages without motion pay nothing.
  * Every effect stays under 300 ms, animates only transform/opacity, never blocks
@@ -118,4 +119,36 @@ export function registerMotion(Alpine) {
     });
 
     Alpine.magic('pop', () => (el) => pop(el));
+
+    // data-enter: stagger children on load (Taaleem page-header / auth pattern),
+    // and again for the new page after a soft navigation (navigate.js).
+    queueMicrotask(() => enter(document));
+    document.addEventListener('napps:navigated', () => enter(document.getElementById('main') ?? document));
+}
+
+function enter(scope) {
+    if (prefersReducedMotion()) return;
+
+    scope.querySelectorAll('[data-enter]').forEach(async (root) => {
+        const children = [...root.children];
+        if (children.length === 0) return;
+
+        children.forEach((child) => {
+            child.style.opacity = '0';
+        });
+
+        const gsap = await loadGsap();
+        gsap.fromTo(
+            children,
+            { opacity: 0, y: 10 },
+            {
+                opacity: 1,
+                y: 0,
+                duration: DURATION,
+                stagger: 0.05,
+                ease: 'power2.out',
+                clearProps: 'transform,opacity',
+            },
+        );
+    });
 }

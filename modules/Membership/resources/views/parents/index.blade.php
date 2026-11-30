@@ -21,7 +21,7 @@
         </x-ui.card>
     @else
         <x-ui.table>
-            <x-slot:toolbar><span class="font-semibold text-stone-900">{{ trans_choice(':count parent|:count parents', $parents->total()) }}</span></x-slot:toolbar>
+            <x-slot:toolbar><span class="font-semibold text-ink">{{ trans_choice(':count parent|:count parents', $parents->total()) }}</span></x-slot:toolbar>
             <x-slot:head>
                 <th>{{ __('Name') }}</th>
                 <th>{{ __('Phone') }}</th>
@@ -29,9 +29,9 @@
             </x-slot:head>
             @foreach ($parents as $row)
                 <tr>
-                    <td class="font-semibold text-stone-900">{{ $row->user->name }}</td>
+                    <td class="font-semibold text-ink">{{ $row->user->name }}</td>
                     <td class="tabular">{{ \App\Support\PhoneNumber::format($row->user->phone) }}</td>
-                    <td class="text-stone-500">
+                    <td class="text-muted">
                         {{ $row->created_at->format('j M Y') }}
                         @if ($row->addedBy)
                             · {{ $row->addedBy->name }}

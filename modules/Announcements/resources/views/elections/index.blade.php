@@ -41,8 +41,8 @@
                                 @endif
                             @endif
                         </div>
-                        <h2 class="mt-3 text-base font-semibold text-stone-900">{{ $election->title }}</h2>
-                        <p class="mt-1 flex-1 text-sm text-stone-500">
+                        <h2 class="mt-3 text-base font-semibold text-ink">{{ $election->title }}</h2>
+                        <p class="mt-1 flex-1 text-sm text-muted">
                             {{ trans_choice(':count candidate|:count candidates', $election->candidates_count) }}
                             · {{ trans_choice(':count vote cast|:count votes cast', $election->votes_count) }}
                             @if ($election->closes_at) · {{ __('Closes :date', ['date' => $election->closes_at->timezone(config('app.timezone'))->format('j M Y, g:ia')]) }} @endif

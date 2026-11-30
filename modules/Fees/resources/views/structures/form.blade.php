@@ -34,7 +34,7 @@
         </x-ui.card>
 
         <x-ui.card :title="__('Fee items')" :description="__('One line per charge: tuition, uniform, transport...')">
-            @error('items')<p class="mb-3 text-sm font-medium text-red-700">{{ $message }}</p>@enderror
+            @error('items')<p class="mb-3 text-sm font-medium text-danger">{{ $message }}</p>@enderror
 
             <div class="space-y-3">
                 <template x-for="(row, i) in items" :key="i">
@@ -42,15 +42,15 @@
                         <div>
                             <label class="sr-only" :for="'item-name-' + i">{{ __('Item name') }}</label>
                             <input type="text" :id="'item-name-' + i" :name="'items[' + i + '][name]'" x-model="row.name" maxlength="255" placeholder="{{ __('Item name') }}" required
-                                class="block w-full min-h-11 rounded-xl border-0 bg-white px-3.5 py-2.5 text-base text-stone-900 shadow-sm ring-1 ring-inset ring-stone-300 placeholder:text-stone-400 focus:ring-2 focus:ring-inset focus:ring-brand-600 sm:text-sm">
+                                class="block w-full min-h-11 rounded-xl border-0 bg-white px-3.5 py-2.5 text-base text-ink shadow-sm border border-line placeholder:text-placeholder focus:ring-2 focus:ring-inset focus:ring-brand-600 sm:text-sm">
                         </div>
                         <div class="relative">
                             <label class="sr-only" :for="'item-amount-' + i">{{ __('Amount in naira') }}</label>
-                            <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-sm text-stone-500">₦</span>
+                            <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-sm text-muted">₦</span>
                             <input type="text" inputmode="decimal" :id="'item-amount-' + i" :name="'items[' + i + '][amount]'" x-model="row.amount" placeholder="0" required
-                                class="block w-full min-h-11 rounded-xl border-0 bg-white py-2.5 pl-8 pr-3 text-base text-stone-900 shadow-sm ring-1 ring-inset ring-stone-300 placeholder:text-stone-400 focus:ring-2 focus:ring-inset focus:ring-brand-600 sm:text-sm">
+                                class="block w-full min-h-11 rounded-xl border-0 bg-white py-2.5 pl-8 pr-3 text-base text-ink shadow-sm border border-line placeholder:text-placeholder focus:ring-2 focus:ring-inset focus:ring-brand-600 sm:text-sm">
                         </div>
-                        <button type="button" @click="remove(i)" x-show="items.length > 1" class="flex min-h-11 w-11 items-center justify-center rounded-xl text-stone-500 hover:bg-stone-100 hover:text-red-700" aria-label="{{ __('Remove item') }}">
+                        <button type="button" @click="remove(i)" x-show="items.length > 1" class="flex min-h-11 w-11 items-center justify-center rounded-xl text-muted hover:bg-chip hover:text-danger" aria-label="{{ __('Remove item') }}">
                             <x-ui.icon name="trash-2" />
                         </button>
                     </div>
@@ -59,21 +59,20 @@
 
             @foreach ($errors->getMessages() as $key => $messages)
                 @if (str_starts_with($key, 'items.'))
-                    <p class="mt-2 text-sm font-medium text-red-700">{{ $messages[0] }}</p>
+                    <p class="mt-2 text-sm font-medium text-danger">{{ $messages[0] }}</p>
                 @endif
             @endforeach
 
-            <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-stone-100 pt-4">
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
                 <x-ui.button type="button" variant="secondary" icon="plus" @click="add()">{{ __('Add item') }}</x-ui.button>
-                <p class="text-sm text-stone-600">{{ __('Per child') }}: <span class="ml-1 text-lg font-semibold text-stone-900 tabular" x-text="'₦' + total().toLocaleString('en-NG', { maximumFractionDigits: 2 })"></span></p>
+                <p class="text-sm text-muted">{{ __('Per child') }}: <span class="ml-1 text-lg font-semibold text-ink tabular" x-text="'₦' + total().toLocaleString('en-NG', { maximumFractionDigits: 2 })"></span></p>
             </div>
         </x-ui.card>
 
         <div class="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 @if ($editing)
-                    <button type="submit" form="delete-structure" class="inline-flex min-h-11 items-center gap-2 rounded-xl px-4 text-sm font-semibold text-red-700 hover:bg-red-50"
-                        onclick="return confirm('{{ __('Delete this fee structure? If it has invoices it is switched off instead.') }}')">
+                    <button type="submit" form="delete-structure" class="inline-flex min-h-11 items-center gap-2 rounded-xl px-4 text-sm font-semibold text-danger hover:bg-danger-50">
                         <x-ui.icon name="trash-2" class="size-4" /> {{ __('Delete') }}
                     </button>
                 @endif
@@ -86,7 +85,7 @@
     </form>
 
     @if ($editing)
-        <form id="delete-structure" method="POST" action="{{ route('fees.structures.destroy', $structure) }}" class="hidden">
+        <form id="delete-structure" data-confirm="{{ __('Delete this fee structure? If it has invoices it is switched off instead.') }}" data-confirm-action="{{ __('Delete') }}" method="POST" action="{{ route('fees.structures.destroy', $structure) }}" class="hidden">
             @csrf
             @method('DELETE')
         </form>

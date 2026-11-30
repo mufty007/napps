@@ -33,7 +33,8 @@ class CommunityDemoSeeder extends Seeder
         $users = User::query()->whereIn('phone', [
             '+2348000000001', '+2348000000002', '+2348000000003', '+2348000000004',
             '+2348000000005', '+2348000000006', '+2348000000008', '+2348000000009',
-            '+2348000000010', '+2348000000011', '+2348000000014',
+            '+2348000000010', '+2348000000011', '+2348000000014', '+2348000000015',
+            '+2348000000016', '+2348000000019', '+2348000000020',
         ])->get()->keyBy('phone');
 
         foreach ([$national, $kanoSpace, $katsinaSpace] as $space) {
@@ -103,6 +104,59 @@ class CommunityDemoSeeder extends Seeder
             Post::query()->firstOrCreate(
                 ['space_id' => $national->id, 'author_id' => $zainab->id, 'body' => 'National update: the legal panel is live for Kano and Katsina schools. Escalate 90-day debts from Claims once your chapter mediation step is done.'],
                 ['type' => 'text', 'pinned' => true, 'created_at' => now()->subHours(10)],
+            );
+        }
+
+        $fatima = $users['+2348000000005'] ?? null;
+        $nasiru = $users['+2348000000014'] ?? null;
+        $maryam = $users['+2348000000011'] ?? null;
+
+        if ($fatima) {
+            Post::query()->firstOrCreate(
+                ['space_id' => $kanoSpace->id, 'author_id' => $fatima->id, 'body' => 'Bursars: if you are importing last term\'s Excel sheet into Fees, map "Amount due" to kobo (multiply naira by 100). Happy to screen-share on Thursday.'],
+                ['type' => 'text', 'created_at' => now()->subHours(18)],
+            );
+        }
+
+        if ($nasiru && $katsinaSpace) {
+            Post::query()->firstOrCreate(
+                ['space_id' => $katsinaSpace->id, 'author_id' => $nasiru->id, 'body' => 'Daura Model just finished transfer clearance for two pupils moving to Kano. The debtor check caught one family still owing — clearance stayed blocked until they paid.'],
+                ['type' => 'showcase', 'created_at' => now()->subHours(30)],
+            );
+        }
+
+        if ($maryam && $katsinaSpace) {
+            Post::query()->firstOrCreate(
+                ['space_id' => $katsinaSpace->id, 'author_id' => $maryam->id, 'body' => 'Katsina North AGM date proposal: Saturday 18 April at the Daura secretariat. Please reply in the chapter poll once it goes up.'],
+                ['type' => 'text', 'pinned' => true, 'created_at' => now()->subHours(4)],
+            );
+        }
+
+        $musa = User::query()->where('phone', '+2348000000023')->first();
+        $laila = User::query()->where('phone', '+2348000000022')->first();
+        $bello = User::query()->where('phone', '+2348000000027')->first();
+
+        if ($laila) {
+            $directory->syncMembership($laila, $national);
+            Post::query()->firstOrCreate(
+                ['space_id' => $national->id, 'author_id' => $laila->id, 'body' => 'Kaduna Central Chapter is onboarding. Proprietors in Kaduna North/South — apply online, then ask your bursar to set fee structures before term resumes.'],
+                ['type' => 'text', 'created_at' => now()->subHours(8)],
+            );
+        }
+
+        if ($musa) {
+            $directory->syncMembership($musa, $national);
+            Post::query()->firstOrCreate(
+                ['space_id' => $national->id, 'author_id' => $musa->id, 'body' => 'Hillcrest just finished first-term invoices for 200+ families. Tip: raise invoices from a structure, then filter overdue before sending SMS.'],
+                ['type' => 'showcase', 'created_at' => now()->subHours(14)],
+            );
+        }
+
+        if ($bello) {
+            $directory->syncMembership($bello, $kanoSpace);
+            Post::query()->firstOrCreate(
+                ['space_id' => $kanoSpace->id, 'author_id' => $bello->id, 'body' => 'Ungogo Bright Future escalated a 96-day debt today. The claim pack checklist in Templates saved us about an hour.'],
+                ['type' => 'text', 'created_at' => now()->subHours(2)],
             );
         }
 

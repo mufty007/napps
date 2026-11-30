@@ -1,15 +1,15 @@
 @props(['tone' => 'info', 'title' => null])
 @php
     $styles = [
-        'info' => ['bg-sky-50 ring-sky-200 text-sky-900', 'info', 'text-sky-600'],
-        'success' => ['bg-emerald-50 ring-emerald-200 text-emerald-900', 'circle-check', 'text-emerald-600'],
-        'warning' => ['bg-amber-50 ring-amber-200 text-amber-900', 'triangle-alert', 'text-amber-600'],
-        'danger' => ['bg-red-50 ring-red-200 text-red-900', 'circle-alert', 'text-red-600'],
+        'info' => ['border-sky/20 bg-sky-50', 'info', 'text-sky'],
+        'success' => ['border-naija/20 bg-naija-50', 'circle-check', 'text-naija'],
+        'warning' => ['border-gold/20 bg-gold-50', 'triangle-alert', 'text-gold'],
+        'danger' => ['border-danger/20 bg-danger-50', 'circle-alert', 'text-danger'],
     ];
     [$box, $icon, $iconColor] = $styles[$tone] ?? $styles['info'];
 @endphp
 
-<div role="{{ in_array($tone, ['warning', 'danger']) ? 'alert' : 'status' }}" {{ $attributes->class('flex gap-3 rounded-xl p-4 text-sm ring-1 ring-inset '.$box) }}>
+<div role="{{ in_array($tone, ['warning', 'danger']) ? 'alert' : 'status' }}" {{ $attributes->class('flex gap-3 rounded-2xl border p-4 text-sm text-ink '.$box) }}>
     <x-ui.icon :name="$icon" class="{{ $iconColor }} mt-0.5" />
     <div class="min-w-0 space-y-1">
         @if ($title)<p class="font-semibold">{{ $title }}</p>@endif

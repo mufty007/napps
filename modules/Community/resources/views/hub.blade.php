@@ -21,8 +21,8 @@
                 <div class="flex items-start gap-4">
                     <span class="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-brand-700"><x-ui.icon :name="$space['icon']" /></span>
                     <div>
-                        <h2 class="font-semibold text-stone-900">{{ $space['title'] }}</h2>
-                        <p class="mt-1 text-sm text-stone-600">{{ $space['text'] }}</p>
+                        <h2 class="font-semibold text-ink">{{ $space['title'] }}</h2>
+                        <p class="mt-1 text-sm text-muted">{{ $space['text'] }}</p>
                         <x-ui.badge class="mt-3">{{ __('Opening soon') }}</x-ui.badge>
                     </div>
                 </div>

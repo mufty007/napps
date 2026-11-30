@@ -15,7 +15,7 @@
 
 <div {{ $attributes->only('class')->class('space-y-1.5') }}>
     @if ($label)
-        <label for="{{ $id }}" class="block text-sm font-medium text-stone-800">{{ $label }}</label>
+        <label for="{{ $id }}" class="block text-sm font-medium text-ink">{{ $label }}</label>
     @endif
 
     <select
@@ -23,9 +23,8 @@
         name="{{ $name }}"
         @if ($error) aria-invalid="true" aria-describedby="{{ $id }}-error" @endif
         {{ $attributes->except('class')->class([
-            'block w-full min-h-11 rounded-xl border-0 bg-white py-2.5 pl-3.5 pr-10 text-base text-stone-900 shadow-sm ring-1 ring-inset focus:ring-2 focus:ring-inset sm:text-sm',
-            'ring-stone-300 focus:ring-brand-600' => ! $error,
-            'ring-red-400 focus:ring-red-600' => $error,
+            'field min-h-11 pr-10',
+            'field-error' => $error,
         ]) }}
     >
         @if ($placeholder)
@@ -37,9 +36,9 @@
     </select>
 
     @if ($hint)
-        <p class="text-sm text-stone-500">{{ $hint }}</p>
+        <p class="text-sm text-muted">{{ $hint }}</p>
     @endif
     @if ($error)
-        <p id="{{ $id }}-error" class="text-sm font-medium text-red-700">{{ $error }}</p>
+        <p id="{{ $id }}-error" class="text-sm font-medium text-danger">{{ $error }}</p>
     @endif
 </div>

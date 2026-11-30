@@ -18,6 +18,7 @@ use App\Support\Notifications\NotificationPreferences;
 use App\Support\Scope\ActiveContext;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Foundation\DevCommands;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Notification;
@@ -73,6 +74,8 @@ class AppServiceProvider extends ServiceProvider
 
         Notification::extend('sms', fn ($app) => $app->make(SmsChannel::class));
 
+        $this->tuneDevCommand();
+
         $this->registerAuthorization();
         $this->registerNavigation();
 
@@ -87,6 +90,7 @@ class AppServiceProvider extends ServiceProvider
             $view->with('context', $context);
             $view->with('navItems', $this->app->make(Navigation::class)->for($context->role(), $context));
             $view->with('unreadNotifications', $context->user()?->unreadNotifications()->count() ?? 0);
+            $view->with('latestNotifications', $context->user()?->notifications()->latest()->limit(6)->get() ?? collect());
         });
     }
 
@@ -116,5 +120,36 @@ class AppServiceProvider extends ServiceProvider
             order: 5,
             active: 'dashboard',
         ));
+    }
+
+    /**
+     * `php artisan dev` (composer run dev): Horizon registers itself and drops
+     * the queue worker, but it needs Redis and pcntl. Where it cannot run
+     * (Windows, or a non-Redis queue) it only crash-loops and no jobs are
+     * processed, so run one long-lived worker instead. queue:work boots the
+     * framework once; queue:listen boots a fresh PHP process every few seconds.
+     * Restart `composer run dev` after changing job code.
+     */
+    private function tuneDevCommand(): void
+    {
+        if (! $this->app->runningInConsole() || ! class_exists(DevCommands::class)) {
+            return;
+        }
+
+        $skip = [];
+
+        // Reverb only matters when broadcasting goes through it (chat polls otherwise).
+        if (config('broadcasting.default') !== 'reverb') {
+            $skip[] = 'reverb';
+        }
+
+        if (! function_exists('pcntl_fork') || config('queue.default') !== 'redis') {
+            $skip[] = 'horizon';
+            DevCommands::artisan('queue:work --tries=1 --timeout=0 --sleep=3', 'queue');
+        }
+
+        if ($skip !== []) {
+            DevCommands::except(...$skip);
+        }
     }
 }

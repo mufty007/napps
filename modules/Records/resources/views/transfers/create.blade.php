@@ -23,7 +23,7 @@
         </x-ui.card>
 
         <x-ui.side-panel :title="__('What happens next')">
-            <ol class="space-y-4 text-sm text-stone-700">
+            <ol class="space-y-4 text-sm text-ink">
                 <li class="flex gap-3"><span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-brand-700 text-xs font-bold text-white">1</span><span>{{ __('The school that holds the record gets your request.') }}</span></li>
                 <li class="flex gap-3"><span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-brand-700 text-xs font-bold text-white">2</span><span>{{ __('It has :days working days to clear or block the transfer, and say what is owed.', ['days' => $sla]) }}</span></li>
                 <li class="flex gap-3"><span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-brand-700 text-xs font-bold text-white">3</span><span>{{ __('You see only its answer, never the pupil\'s record.') }}</span></li>

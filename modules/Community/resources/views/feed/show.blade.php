@@ -1,5 +1,5 @@
 <x-layouts.app :title="__('Post')">
-    <a href="{{ route('community.feed', ['space' => $post->space_id]) }}" class="mb-4 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-brand-700 hover:text-brand-800">
+    <a href="{{ route('community.feed', ['space' => $post->space_id]) }}" class="mb-4 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-brand-700 hover:text-ink">
         <x-ui.icon name="arrow-left" size="size-4" /> {{ $post->space->name }}
     </a>
 

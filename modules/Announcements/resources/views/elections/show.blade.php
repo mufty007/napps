@@ -27,19 +27,19 @@
         <div class="space-y-6">
             {{-- Ballot: only a proprietor whose school may still vote. --}}
             @if ($canVote && ! $hasVoted)
-                <form method="POST" action="{{ route('elections.vote', $election) }}" onsubmit="return confirm(@js(__('Cast your school\'s vote? You cannot change it afterwards.')))">
+                <form method="POST" action="{{ route('elections.vote', $election) }}" data-confirm="{{ __('Cast your school\'s vote? You cannot change it afterwards.') }}" data-confirm-action="{{ __('Cast vote') }}" data-confirm-tone="brand">
                     @csrf
                     <x-ui.card :title="__('Cast your school\'s vote')" :description="__('One vote per school. Choose a candidate, then confirm.')">
                         <fieldset>
                             <legend class="sr-only">{{ __('Candidates') }}</legend>
                             <div class="space-y-3">
                                 @foreach ($candidates as $candidate)
-                                    <label class="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl p-4 ring-1 ring-stone-200 hover:bg-stone-50 has-[:checked]:bg-brand-50 has-[:checked]:ring-brand-600">
-                                        <input type="radio" name="candidate_id" value="{{ $candidate->id }}" required class="mt-1 size-5 border-stone-300 text-brand-700 focus:ring-brand-600">
+                                    <label class="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl p-4 border border-line hover:bg-chip has-[:checked]:bg-brand-50 has-[:checked]:ring-brand-600">
+                                        <input type="radio" name="candidate_id" value="{{ $candidate->id }}" required class="mt-1 size-5 border-line text-brand-700 focus:ring-brand-600">
                                         <span class="min-w-0">
-                                            <span class="block font-semibold text-stone-900">{{ $candidate->name }}</span>
-                                            @if ($candidate->school)<span class="block text-xs text-stone-500">{{ $candidate->school->name }}</span>@endif
-                                            @if ($candidate->statement)<span class="mt-1 block whitespace-pre-wrap text-sm text-stone-700">{{ $candidate->statement }}</span>@endif
+                                            <span class="block font-semibold text-ink">{{ $candidate->name }}</span>
+                                            @if ($candidate->school)<span class="block text-xs text-muted">{{ $candidate->school->name }}</span>@endif
+                                            @if ($candidate->statement)<span class="mt-1 block whitespace-pre-wrap text-sm text-ink">{{ $candidate->statement }}</span>@endif
                                         </span>
                                     </label>
                                 @endforeach
@@ -61,15 +61,15 @@
                             @php $percent = $turnout > 0 ? (int) round($candidate->votes_count / $turnout * 100) : 0; @endphp
                             <li>
                                 <div class="flex items-baseline justify-between gap-3 text-sm">
-                                    <span class="font-semibold text-stone-900">
+                                    <span class="font-semibold text-ink">
                                         {{ $candidate->name }}
                                         @if ($loop->first && $turnout > 0 && $candidate->votes_count > ($results[1]->votes_count ?? -1))
                                             <x-ui.badge tone="success" class="ml-2">{{ __('Winner') }}</x-ui.badge>
                                         @endif
                                     </span>
-                                    <span class="tabular text-stone-600">{{ $candidate->votes_count }} · {{ $percent }}%</span>
+                                    <span class="tabular text-muted">{{ $candidate->votes_count }} · {{ $percent }}%</span>
                                 </div>
-                                <div class="mt-1 h-2 overflow-hidden rounded-full bg-stone-100" role="img" aria-label="{{ $candidate->name }}: {{ $percent }}%">
+                                <div class="mt-1 h-2 overflow-hidden rounded-full bg-chip" role="img" aria-label="{{ $candidate->name }}: {{ $percent }}%">
                                     <div class="h-full rounded-full bg-brand-600" style="width: {{ $percent }}%"></div>
                                 </div>
                             </li>
@@ -80,10 +80,10 @@
                 <x-ui.card :title="__('Candidates')" :description="__('Results appear when voting closes.')">
                     <ul class="space-y-3">
                         @foreach ($candidates as $candidate)
-                            <li class="rounded-xl bg-stone-50 p-4 ring-1 ring-stone-200">
-                                <p class="font-semibold text-stone-900">{{ $candidate->name }}</p>
-                                @if ($candidate->school)<p class="text-xs text-stone-500">{{ $candidate->school->name }}</p>@endif
-                                @if ($candidate->statement)<p class="mt-1 whitespace-pre-wrap text-sm text-stone-700">{{ $candidate->statement }}</p>@endif
+                            <li class="rounded-xl bg-canvas p-4 border border-line">
+                                <p class="font-semibold text-ink">{{ $candidate->name }}</p>
+                                @if ($candidate->school)<p class="text-xs text-muted">{{ $candidate->school->name }}</p>@endif
+                                @if ($candidate->statement)<p class="mt-1 whitespace-pre-wrap text-sm text-ink">{{ $candidate->statement }}</p>@endif
                             </li>
                         @endforeach
                     </ul>
@@ -101,7 +101,7 @@
                                 <x-ui.button type="submit" icon-right="send">{{ __('Open voting') }}</x-ui.button>
                             </form>
                         @elseif ($election->isOpen())
-                            <form method="POST" action="{{ route('elections.close', $election) }}" onsubmit="return confirm(@js(__('Close voting and publish results?')))">
+                            <form method="POST" action="{{ route('elections.close', $election) }}" data-confirm="{{ __('Close voting and publish results?') }}" data-confirm-action="{{ __('Close voting') }}" data-confirm-tone="brand">
                                 @csrf
                                 <x-ui.button type="submit" variant="secondary" icon="lock">{{ __('Close voting') }}</x-ui.button>
                             </form>
@@ -111,13 +111,13 @@
 
                 <x-ui.card :title="__('Schools that have voted')" :description="__('Who voted, never who they voted for.')">
                     @if ($voters->isEmpty())
-                        <p class="text-sm text-stone-500">{{ __('No votes yet.') }}</p>
+                        <p class="text-sm text-muted">{{ __('No votes yet.') }}</p>
                     @else
-                        <ul class="divide-y divide-stone-100 text-sm">
+                        <ul class="divide-y divide-line text-sm">
                             @foreach ($voters as $vote)
                                 <li class="flex items-center justify-between gap-3 py-2">
-                                    <span class="min-w-0 truncate text-stone-800">{{ $vote->school->name }}</span>
-                                    <span class="shrink-0 text-xs text-stone-500 tabular">{{ $vote->cast_at->timezone(config('app.timezone'))->format('j M, g:ia') }}</span>
+                                    <span class="min-w-0 truncate text-ink">{{ $vote->school->name }}</span>
+                                    <span class="shrink-0 text-xs text-muted tabular">{{ $vote->cast_at->timezone(config('app.timezone'))->format('j M, g:ia') }}</span>
                                 </li>
                             @endforeach
                         </ul>

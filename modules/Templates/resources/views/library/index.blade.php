@@ -41,9 +41,9 @@
                                 <x-ui.badge>{{ __('Draft') }}</x-ui.badge>
                             @endif
                         </div>
-                        <h2 class="mt-3 text-base font-semibold text-stone-900">{{ $template->name }}</h2>
-                        <p class="mt-1 flex-1 text-sm text-stone-500">{{ $template->description }}</p>
-                        <p class="mt-3 text-xs text-stone-500 tabular">{{ __('Version :v', ['v' => $template->version]) }}</p>
+                        <h2 class="mt-3 text-base font-semibold text-ink">{{ $template->name }}</h2>
+                        <p class="mt-1 flex-1 text-sm text-muted">{{ $template->description }}</p>
+                        <p class="mt-3 text-xs text-muted tabular">{{ __('Version :v', ['v' => $template->version]) }}</p>
                         <div class="mt-4 flex flex-wrap gap-2">
                             <x-ui.button :href="route('templates.show', $template)" variant="secondary" size="sm" class="min-h-11">{{ __('Preview') }}</x-ui.button>
                             @if ($template->isPublished() || $canPublish)

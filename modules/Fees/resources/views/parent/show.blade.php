@@ -32,19 +32,19 @@
 
         <x-ui.card :title="__('Charges')">
             @if ($lines !== [])
-                <ul class="divide-y divide-stone-100 text-sm">
+                <ul class="divide-y divide-line text-sm">
                     @foreach ($lines as $line)
                         <li class="flex items-center justify-between gap-3 py-2.5">
-                            <span class="text-stone-700">{{ $line['name'] }}</span>
-                            <span class="font-semibold tabular text-stone-900">{{ Money::format($line['amount_kobo']) }}</span>
+                            <span class="text-ink">{{ $line['name'] }}</span>
+                            <span class="font-semibold tabular text-ink">{{ Money::format($line['amount_kobo']) }}</span>
                         </li>
                     @endforeach
                 </ul>
             @endif
-            <dl class="@if ($lines !== []) mt-3 border-t border-stone-200 pt-3 @endif space-y-1.5 text-sm">
-                <div class="flex justify-between gap-3"><dt class="text-stone-500">{{ __('Total') }}</dt><dd class="font-semibold tabular text-stone-900">{{ Money::format($invoice->total_kobo) }}</dd></div>
-                <div class="flex justify-between gap-3"><dt class="text-stone-500">{{ __('Paid so far') }}</dt><dd class="font-semibold tabular text-emerald-700">{{ Money::format($invoice->paid_kobo) }}</dd></div>
-                <div class="flex justify-between gap-3 text-base"><dt class="font-medium text-stone-800">{{ __('Balance') }}</dt><dd class="font-semibold tabular text-stone-900">{{ Money::format($balance) }}</dd></div>
+            <dl class="@if ($lines !== []) mt-3 border-t border-line pt-3 @endif space-y-1.5 text-sm">
+                <div class="flex justify-between gap-3"><dt class="text-muted">{{ __('Total') }}</dt><dd class="font-semibold tabular text-ink">{{ Money::format($invoice->total_kobo) }}</dd></div>
+                <div class="flex justify-between gap-3"><dt class="text-muted">{{ __('Paid so far') }}</dt><dd class="font-semibold tabular text-naija-700">{{ Money::format($invoice->paid_kobo) }}</dd></div>
+                <div class="flex justify-between gap-3 text-base"><dt class="font-medium text-ink">{{ __('Balance') }}</dt><dd class="font-semibold tabular text-ink">{{ Money::format($balance) }}</dd></div>
             </dl>
         </x-ui.card>
 
@@ -61,7 +61,7 @@
                             <span x-show="! part">{{ __('Pay :amount online', ['amount' => Money::format($balance)]) }}</span>
                             <span x-show="part" x-cloak>{{ __('Pay this amount') }}</span>
                         </x-ui.button>
-                        <button type="button" class="inline-flex min-h-11 items-center px-2 text-sm font-semibold text-brand-700 hover:text-brand-800" @click="part = ! part"
+                        <button type="button" class="inline-flex min-h-11 items-center px-2 text-sm font-semibold text-brand-700 hover:text-ink" @click="part = ! part"
                             x-text="part ? @js(__('Pay the full balance')) : @js(__('Pay part of it'))"></button>
                     </div>
                 </form>
@@ -81,14 +81,14 @@
             @if ($invoice->payments->isEmpty())
                 <x-ui.empty-state icon="wallet" :title="__('No payments yet')" class="py-6" />
             @else
-                <ul class="divide-y divide-stone-100 text-sm">
+                <ul class="divide-y divide-line text-sm">
                     @foreach ($invoice->payments as $payment)
                         <li class="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
                             <span>
-                                <span class="block font-semibold text-stone-900">{{ $payment->method->label() }}</span>
-                                <span class="block text-stone-500">{{ $payment->paid_at->format('j M Y, g:ia') }}@if ($payment->reference) · {{ $payment->reference }}@endif</span>
+                                <span class="block font-semibold text-ink">{{ $payment->method->label() }}</span>
+                                <span class="block text-muted">{{ $payment->paid_at->format('j M Y, g:ia') }}@if ($payment->reference) · {{ $payment->reference }}@endif</span>
                             </span>
-                            <span class="font-semibold tabular text-stone-900">{{ Money::format($payment->amount_kobo) }}</span>
+                            <span class="font-semibold tabular text-ink">{{ Money::format($payment->amount_kobo) }}</span>
                         </li>
                     @endforeach
                 </ul>

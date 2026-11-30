@@ -8,16 +8,20 @@
 ])
 @php
     $sizes = [
-        'sm' => 'min-h-9 px-3 text-sm gap-1.5',
-        'md' => 'min-h-11 px-4 text-sm gap-2',
-        'lg' => 'min-h-12 px-5 text-base gap-2',
+        'sm' => 'min-h-9 px-3.5 text-sm gap-1.5',
+        'md' => 'min-h-11 px-5 text-sm gap-2',
+        'lg' => 'min-h-12 px-6 text-base gap-2',
     ];
+    // `accent` is the legacy gold variant; it now resolves to the brand button.
+    $brand = 'bg-brand-600 text-white hover:bg-brand-700 active:bg-brand-800';
     $variants = [
-        'primary' => 'bg-brand-700 text-white shadow-sm hover:bg-brand-800 active:bg-brand-900',
-        'secondary' => 'bg-white text-stone-800 shadow-sm ring-1 ring-inset ring-stone-300 hover:bg-stone-50 active:bg-stone-100',
-        'ghost' => 'text-stone-700 hover:bg-stone-100 active:bg-stone-200',
-        'danger' => 'bg-red-600 text-white shadow-sm hover:bg-red-700 active:bg-red-800',
-        'accent' => 'bg-accent-400 text-stone-950 shadow-sm hover:bg-accent-300 active:bg-accent-500',
+        'primary' => 'bg-ink text-white hover:bg-brand-600 active:bg-brand-700',
+        'brand' => $brand,
+        'soft' => 'bg-brand-50 text-brand-700 hover:bg-brand-100 active:bg-brand-200',
+        'secondary' => 'border border-line bg-white text-ink hover:bg-chip active:bg-line',
+        'ghost' => 'text-ink hover:bg-chip active:bg-line',
+        'danger' => 'bg-danger text-white hover:bg-danger/90 active:bg-danger/80',
+        'accent' => $brand,
     ];
     $classes = 'inline-flex items-center justify-center rounded-xl font-semibold transition-colors duration-150 select-none disabled:pointer-events-none disabled:opacity-50 '
         .($sizes[$size] ?? $sizes['md']).' '.($variants[$variant] ?? $variants['primary']);

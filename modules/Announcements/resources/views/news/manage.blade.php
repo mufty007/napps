@@ -11,7 +11,7 @@
         </x-ui.card>
     @else
         <x-ui.table>
-            <x-slot:toolbar><span class="font-semibold text-stone-900">{{ trans_choice(':count post|:count posts', $posts->total()) }}</span></x-slot:toolbar>
+            <x-slot:toolbar><span class="font-semibold text-ink">{{ trans_choice(':count post|:count posts', $posts->total()) }}</span></x-slot:toolbar>
             <x-slot:head>
                 <th>{{ __('Title') }}</th>
                 <th>{{ __('Status') }}</th>
@@ -19,7 +19,7 @@
             </x-slot:head>
             @foreach ($posts as $post)
                 <tr>
-                    <td class="font-semibold text-stone-900">{{ $post->title }}</td>
+                    <td class="font-semibold text-ink">{{ $post->title }}</td>
                     <td>
                         @if ($post->isPublished())
                             <x-ui.badge tone="success">{{ __('Published') }}</x-ui.badge>
@@ -28,7 +28,7 @@
                         @endif
                     </td>
                     <td class="text-right">
-                        <a href="{{ route('news.edit', $post) }}" class="inline-flex min-h-11 items-center font-semibold text-brand-700 hover:text-brand-800">{{ __('Edit') }}</a>
+                        <a href="{{ route('news.edit', $post) }}" class="inline-flex min-h-11 items-center font-semibold text-brand-700 hover:text-ink">{{ __('Edit') }}</a>
                     </td>
                 </tr>
             @endforeach

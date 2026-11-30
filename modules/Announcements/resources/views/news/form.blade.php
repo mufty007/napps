@@ -13,9 +13,9 @@
                 <x-ui.input name="title" :label="__('Title')" :value="old('title', $post->title)" required autofocus />
                 <x-ui.input name="excerpt" :label="__('Short summary')" :value="old('excerpt', $post->excerpt)" :hint="__('Shown on listing cards.')" />
                 <div>
-                    <label for="body" class="block text-sm font-medium text-stone-800">{{ __('Body') }}</label>
-                    <textarea id="body" name="body" rows="12" required class="mt-1.5 block w-full rounded-xl border-0 py-2.5 text-base text-stone-900 shadow-sm ring-1 ring-inset ring-stone-300 focus:ring-2 focus:ring-inset focus:ring-brand-600 sm:text-sm">{{ old('body', $post->body) }}</textarea>
-                    @error('body') <p class="mt-1.5 text-sm text-red-700">{{ $message }}</p> @enderror
+                    <label for="body" class="block text-sm font-medium text-ink">{{ __('Body') }}</label>
+                    <textarea id="body" name="body" rows="12" required class="mt-1.5 block w-full rounded-xl border-0 py-2.5 text-base text-ink shadow-sm border border-line focus:ring-2 focus:ring-inset focus:ring-brand-600 sm:text-sm">{{ old('body', $post->body) }}</textarea>
+                    @error('body') <p class="mt-1.5 text-sm text-danger">{{ $message }}</p> @enderror
                 </div>
                 <input type="hidden" name="audience" value="public">
                 <input type="hidden" name="level" value="national">

@@ -20,9 +20,9 @@
                     @csrf
 
                     @if ($school)
-                        <div class="rounded-xl bg-stone-50 p-4 text-sm ring-1 ring-stone-200">
-                            <p class="text-xs font-semibold uppercase tracking-wider text-stone-500">{{ __('School') }}</p>
-                            <p class="mt-1 font-semibold text-stone-900">{{ $school->name }}</p>
+                        <div class="rounded-xl bg-canvas p-4 text-sm border border-line">
+                            <p class="text-xs font-semibold uppercase tracking-wider text-muted">{{ __('School') }}</p>
+                            <p class="mt-1 font-semibold text-ink">{{ $school->name }}</p>
                         </div>
                     @else
                         <x-ui.select name="school_id" :label="__('School')" :options="$schools" :placeholder="__('Choose a school')" required />
@@ -37,11 +37,11 @@
                     </div>
 
                     <div class="space-y-1.5">
-                        <label for="summary" class="block text-sm font-medium text-stone-800">{{ __('What happened') }}</label>
+                        <label for="summary" class="block text-sm font-medium text-ink">{{ __('What happened') }}</label>
                         <textarea id="summary" name="summary" rows="5" maxlength="5000"
-                            class="block w-full rounded-xl border-0 py-2.5 text-base text-stone-900 shadow-sm ring-1 ring-inset ring-stone-300 focus:ring-2 focus:ring-inset focus:ring-brand-600 sm:text-sm"
+                            class="block w-full rounded-xl border-0 py-2.5 text-base text-ink shadow-sm border border-line focus:ring-2 focus:ring-inset focus:ring-brand-600 sm:text-sm"
                             placeholder="{{ __('Which terms are unpaid, what reminders were sent, any agreement with the family.') }}">{{ old('summary') }}</textarea>
-                        @error('summary')<p class="text-sm font-medium text-red-700">{{ $message }}</p>@enderror
+                        @error('summary')<p class="text-sm font-medium text-danger">{{ $message }}</p>@enderror
                     </div>
 
                     <x-ui.button type="submit" icon-right="arrow-right">{{ __('Open claim') }}</x-ui.button>
@@ -49,7 +49,7 @@
             </x-ui.card>
 
             <x-ui.side-panel :title="__('What happens next')">
-                <ol class="space-y-4 text-sm text-stone-700">
+                <ol class="space-y-4 text-sm text-ink">
                     <li class="flex gap-3"><span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-brand-700 text-xs font-bold text-white">1</span><span>{{ __('Add the signed fee agreement, invoices and reminders to the claim pack.') }}</span></li>
                     <li class="flex gap-3"><span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-brand-700 text-xs font-bold text-white">2</span><span>{{ __('Generate the demand letter from the template library and send it.') }}</span></li>
                     <li class="flex gap-3"><span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-brand-700 text-xs font-bold text-white">3</span><span>{{ __('If it is not settled, the chapter mediates, then a panel lawyer takes it to court.') }}</span></li>

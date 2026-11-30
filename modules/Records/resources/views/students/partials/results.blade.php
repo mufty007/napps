@@ -34,7 +34,7 @@
         </x-ui.card>
     @else
         <x-ui.table>
-            <x-slot:toolbar><span class="font-semibold text-stone-900">{{ trans_choice(':count pupil|:count pupils', $students->total()) }}</span></x-slot:toolbar>
+            <x-slot:toolbar><span class="font-semibold text-ink">{{ trans_choice(':count pupil|:count pupils', $students->total()) }}</span></x-slot:toolbar>
             <x-slot:head>
                 <th scope="col">{{ __('Pupil') }}</th>
                 <th scope="col" class="hidden sm:table-cell">{{ __('Class') }}</th>
@@ -48,19 +48,19 @@
             @foreach ($students as $student)
                 <tr>
                     <td class="max-w-[14rem]">
-                        <a href="{{ route('records.students.show', $student) }}" class="inline-flex min-h-11 flex-col justify-center font-semibold text-brand-700 hover:text-brand-800">
+                        <a href="{{ route('records.students.show', $student) }}" class="inline-flex min-h-11 flex-col justify-center font-semibold text-brand-700 hover:text-ink">
                             <span class="truncate">{{ $student->last_name }}, {{ $student->first_name }}</span>
                             @if ($student->admission_no)
-                                <span class="text-xs font-normal tabular text-stone-500">{{ $student->admission_no }}</span>
+                                <span class="text-xs font-normal tabular text-muted">{{ $student->admission_no }}</span>
                             @endif
                         </a>
-                        <span class="block truncate text-xs text-stone-500 sm:hidden">{{ $student->class_name }}</span>
+                        <span class="block truncate text-xs text-muted sm:hidden">{{ $student->class_name }}</span>
                     </td>
                     <td class="hidden whitespace-nowrap sm:table-cell">{{ $student->class_name ?? '—' }}</td>
                     <td class="hidden max-w-[14rem] md:table-cell">
                         <span class="block truncate">{{ $student->guardian_name }}</span>
                         @if ($student->guardian_phone)
-                            <span class="block text-xs tabular text-stone-500">{{ \App\Support\PhoneNumber::format($student->guardian_phone) }}</span>
+                            <span class="block text-xs tabular text-muted">{{ \App\Support\PhoneNumber::format($student->guardian_phone) }}</span>
                         @endif
                     </td>
                     @if ($showSchool)

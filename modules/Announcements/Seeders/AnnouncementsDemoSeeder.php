@@ -65,6 +65,28 @@ class AnnouncementsDemoSeeder extends Seeder
                 'body' => 'We plan a short maintenance window next Sunday 02:00–04:00 WAT.',
                 'published_at' => null,
             ],
+            [
+                'slug' => 'kaduna-central-chapter-live',
+                'title' => 'Kaduna Central Chapter is live on the platform',
+                'excerpt' => 'Schools in Kaduna North and South can now apply, pay dues and use claims.',
+                'body' => "Welcome to Kaduna Central Chapter proprietors.\n\nStart with Membership → Apply, then invite your bursar. The chapter executive can enrol parents for the parent portal.",
+                'published_at' => now()->subHours(20),
+            ],
+            [
+                'slug' => 'debtor-check-consent-reminder',
+                'title' => 'Reminder: capture debtor-check consent at enrolment',
+                'excerpt' => 'Without consent, other member schools cannot see outstanding fees on transfer.',
+                'body' => "When you enrol a pupil, tick the debtor-check consent box (or capture it on the paper form).\n\nSchools that skip this step cannot use transfer clearance to spot arrears.",
+                'published_at' => now()->subDays(1),
+                'author' => $kanoChapter,
+            ],
+            [
+                'slug' => 'fee-structure-templates-ready',
+                'title' => 'Fee structure templates for first term',
+                'excerpt' => 'Copy nursery, primary or JSS packs and adjust the amounts.',
+                'body' => "Bursars: open Fees → Structures and duplicate a template instead of building from scratch.\n\nKeep amounts in naira; the platform stores kobo.",
+                'published_at' => now()->subDays(3),
+            ],
         ];
 
         foreach ($news as $row) {
@@ -193,6 +215,29 @@ class AnnouncementsDemoSeeder extends Seeder
                 'summary' => 'Day-shift gate and premises security for a member primary/secondary school.',
                 'body' => 'Must live within commuting distance of Unguwa Uku. References required.',
                 'closes_at' => now()->addMonth(),
+            ],
+            [
+                'slug' => 'maths-teacher-kaduna-hillcrest',
+                'title' => 'Mathematics teacher (JSS / SSS)',
+                'school_name' => 'Kaduna Hillcrest Schools',
+                'location' => 'Kaduna North',
+                'employment_type' => 'full_time',
+                'contact_email' => 'hr@hillcrest.example',
+                'contact_phone' => '+2348000000024',
+                'summary' => 'Full-time maths teacher for junior and senior secondary.',
+                'body' => "Requirements: B.Sc/B.Ed Mathematics, TRCN preferred.\n\nCompetitive salary and NAPPS-member benefits.",
+                'closes_at' => now()->addWeeks(4),
+            ],
+            [
+                'slug' => 'nursery-assistant-ungogo',
+                'title' => 'Nursery assistant',
+                'school_name' => 'Ungogo Bright Future Academy',
+                'location' => 'Kano, Ungogo',
+                'employment_type' => 'full_time',
+                'contact_phone' => '+2348000000027',
+                'summary' => 'Warm, patient assistant for Nursery 1–2 classrooms.',
+                'body' => 'NCE Early Childhood preferred. Immediate start.',
+                'closes_at' => now()->addWeeks(3),
             ],
         ];
 

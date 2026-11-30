@@ -110,6 +110,35 @@ class RoleAssignment extends Model
     }
 
     /**
+     * Resolve the org units of many assignments in one query per level,
+     * instead of one query each when scopeModel() is first called.
+     *
+     * @param  iterable<RoleAssignment>  $assignments
+     */
+    public static function preloadScopeModels(iterable $assignments): void
+    {
+        $pending = collect($assignments)->filter(fn (self $a) => $a->resolvedScopeModel === false);
+
+        foreach ([
+            ScopeLevel::State->value => fn (array $ids) => State::query()->whereKey($ids)->get(),
+            ScopeLevel::Chapter->value => fn (array $ids) => Chapter::query()->whereKey($ids)->get(),
+            ScopeLevel::School->value => fn (array $ids) => School::withoutGlobalScopes()->whereKey($ids)->get(),
+        ] as $level => $load) {
+            $group = $pending->filter(fn (self $a) => $a->scope_type->value === $level && $a->scope_id !== null);
+
+            if ($group->isEmpty()) {
+                continue;
+            }
+
+            $models = $load($group->pluck('scope_id')->unique()->values()->all())->keyBy('id');
+            $group->each(fn (self $a) => $a->resolvedScopeModel = $models->get($a->scope_id));
+        }
+
+        $pending->filter(fn (self $a) => in_array($a->scope_type, [ScopeLevel::National, ScopeLevel::Personal], true))
+            ->each(fn (self $a) => $a->resolvedScopeModel = null);
+    }
+
+    /**
      * Human label for the role switcher, e.g. "Proprietor · Bright Future Academy".
      */
     public function label(): string

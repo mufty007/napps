@@ -11,10 +11,10 @@
         @else
             <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach ($posts as $post)
-                    <a href="{{ route('news.show', $post) }}" class="group rounded-2xl bg-white p-6 ring-1 ring-stone-200 transition hover:ring-brand-300" x-reveal>
+                    <a href="{{ route('news.show', $post) }}" class="group rounded-2xl bg-white p-6 border border-line transition hover:ring-brand-300" x-reveal>
                         <p class="text-xs font-semibold uppercase tracking-wider text-brand-700">{{ $post->published_at?->format('j M Y') }}</p>
-                        <h2 class="mt-2 text-lg font-semibold text-stone-900 group-hover:text-brand-800">{{ $post->title }}</h2>
-                        <p class="mt-2 line-clamp-3 text-sm text-stone-600">{{ $post->excerpt ?: Str::limit(strip_tags($post->body), 140) }}</p>
+                        <h2 class="mt-2 text-lg font-semibold text-ink group-hover:text-ink">{{ $post->title }}</h2>
+                        <p class="mt-2 line-clamp-3 text-sm text-muted">{{ $post->excerpt ?: Str::limit(strip_tags($post->body), 140) }}</p>
                     </a>
                 @endforeach
             </div>

@@ -14,14 +14,14 @@
     $badge = $tones[$status] ?? $tones['missing'];
 @endphp
 
-<div {{ $attributes->class('flex min-h-14 items-center gap-3 border-b border-stone-100 py-3 last:border-0') }}>
-    <span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-stone-50 text-stone-600 ring-1 ring-stone-200">
+<div {{ $attributes->class('flex min-h-14 items-center gap-3 border-b border-line py-3 last:border-0') }}>
+    <span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-chip text-muted">
         <x-ui.icon name="file-text" size="size-4" />
     </span>
     <div class="min-w-0 flex-1">
-        <p class="truncate text-sm font-semibold text-stone-900">{{ $title }}</p>
+        <p class="truncate text-sm font-semibold text-ink">{{ $title }}</p>
         @if ($meta)
-            <p class="truncate text-xs text-stone-500">{{ $meta }}</p>
+            <p class="truncate text-xs text-muted">{{ $meta }}</p>
         @endif
     </div>
     <x-ui.badge :tone="$badge['tone']" dot>{{ $badge['label'] }}</x-ui.badge>

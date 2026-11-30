@@ -56,6 +56,11 @@ final class PermissionMatrix
             'claims.escalated.view' => 'See escalated claims in scope',
             'claims.cases.handle' => 'Work cases assigned by the legal panel',
 
+            // Complaints & escalations
+            'complaints.file' => 'File a complaint or ask the association for help',
+            'complaints.handle' => 'Answer, escalate and resolve complaints at own level',
+            'complaints.assign' => 'Pass complaints to a panel lawyer',
+
             // Leases
             'leases.manage' => 'Manage the school lease, vault and disputes',
             'leases.disputes.resolve' => 'Help resolve lease disputes',
@@ -87,17 +92,17 @@ final class PermissionMatrix
         $executive = [
             'org.view', 'reports.view', 'surveys.issue', 'announcements.send', 'events.manage', 'jobs.manage',
             'community.access', 'community.votes.run', 'templates.use', 'claims.escalated.view',
-            'membership.dues.configure', 'directory.view',
+            'membership.dues.configure', 'directory.view', 'complaints.handle',
         ];
 
         return [
             Role::Secretariat->value => array_keys(self::permissions()),
 
-            Role::NationalExecutive->value => [...$executive, 'templates.publish', 'membership.schools.suspend'],
+            Role::NationalExecutive->value => [...$executive, 'templates.publish', 'membership.schools.suspend', 'complaints.assign'],
 
             Role::StateExecutive->value => [
                 ...$executive, 'membership.applications.approve', 'membership.dues.record', 'membership.schools.suspend',
-                'leases.disputes.resolve',
+                'leases.disputes.resolve', 'complaints.assign',
             ],
 
             Role::ChapterExecutive->value => [
@@ -110,16 +115,16 @@ final class PermissionMatrix
                 'fees.structures.manage', 'fees.invoices.manage', 'fees.payments.record', 'fees.arrears.view',
                 'records.students.manage', 'records.staff.manage', 'records.transfers.manage', 'records.debtor-check',
                 'claims.open', 'leases.manage', 'surveys.respond', 'templates.use', 'community.access',
-                'elections.vote', 'directory.view',
+                'elections.vote', 'directory.view', 'complaints.file',
             ],
 
             Role::Bursar->value => [
                 'fees.invoices.manage', 'fees.payments.record', 'fees.arrears.view',
                 'records.students.manage', 'records.transfers.manage', 'records.debtor-check',
-                'templates.use', 'community.access',
+                'templates.use', 'community.access', 'complaints.file',
             ],
 
-            Role::Staff->value => ['records.students.manage', 'community.access'],
+            Role::Staff->value => ['records.students.manage', 'community.access', 'complaints.file'],
 
             Role::Parent->value => ['fees.pay'],
 

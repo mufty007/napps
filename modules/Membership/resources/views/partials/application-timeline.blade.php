@@ -48,14 +48,14 @@
     @foreach ($steps as $i => $step)
         <li class="relative flex gap-4 pb-6 last:pb-0">
             @unless ($loop->last)
-                <span aria-hidden="true" @class(['absolute left-[15px] top-8 -bottom-0 w-0.5', 'bg-brand-600' => $step['state'] === 'done', 'bg-stone-200' => $step['state'] !== 'done'])></span>
+                <span aria-hidden="true" @class(['absolute left-[15px] top-8 -bottom-0 w-0.5', 'bg-brand-600' => $step['state'] === 'done', 'bg-line' => $step['state'] !== 'done'])></span>
             @endunless
             <span @class([
                 'relative z-10 flex size-8 shrink-0 items-center justify-center rounded-full ring-4 ring-white',
                 'bg-brand-600 text-white' => $step['state'] === 'done',
-                'bg-accent-400 text-stone-950' => $step['state'] === 'current',
-                'bg-red-600 text-white' => $step['state'] === 'failed',
-                'bg-stone-100 text-stone-400' => $step['state'] === 'upcoming',
+                'bg-accent-400 text-ink' => $step['state'] === 'current',
+                'bg-danger text-white' => $step['state'] === 'failed',
+                'bg-chip text-muted' => $step['state'] === 'upcoming',
             ])>
                 @switch($step['state'])
                     @case('done') <x-ui.icon name="check" size="size-4" /> @break
@@ -64,11 +64,11 @@
                 @endswitch
             </span>
             <div class="min-w-0 pt-1">
-                <p class="text-sm font-semibold text-stone-900">
+                <p class="text-sm font-semibold text-ink">
                     {{ $step['title'] }}
                     <span class="sr-only">({{ match ($step['state']) { 'done' => __('done'), 'failed' => __('not approved'), 'current' => __('in progress'), default => __('not started') } }})</span>
                 </p>
-                <p class="text-sm text-stone-500">{{ $step['detail'] }}</p>
+                <p class="text-sm text-muted">{{ $step['detail'] }}</p>
             </div>
         </li>
     @endforeach
