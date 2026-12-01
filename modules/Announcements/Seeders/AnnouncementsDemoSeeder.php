@@ -11,6 +11,7 @@ use Modules\Announcements\Models\Election;
 use Modules\Announcements\Models\Event;
 use Modules\Announcements\Models\EventCheckin;
 use Modules\Announcements\Models\EventRsvp;
+use Modules\Announcements\Models\JobApplication;
 use Modules\Announcements\Models\JobListing;
 use Modules\Announcements\Models\NewsPost;
 
@@ -32,9 +33,40 @@ class AnnouncementsDemoSeeder extends Seeder
             [
                 'slug' => 'welcome-to-napps-member-schools',
                 'title' => 'Welcome to the NAPPS Member Schools platform',
+                'category' => 'press',
+                'pinned' => true,
                 'excerpt' => 'One home for dues, fees, claims and community across every chapter.',
-                'body' => "Proprietors can now apply for membership online, pay dues, and follow chapter and state updates from one place.\n\nParents are added by their chapter — they sign in with the phone number the chapter registered.",
+                'body' => "Proprietors can now apply for membership online, pay dues, and follow chapter and state updates from one place.\n\n## What you can do today\n\n- **Membership:** apply, pay dues and download your certificate.\n- **Fees:** send term invoices to parents and track arrears.\n- **Claims:** escalate long-overdue accounts to chapter mediation.\n- **Jobs:** post vacancies and review applicants with their CVs.\n\n## Parents\n\nParents are added by their chapter. They sign in with the phone number the chapter registered.\n\n> One association, one platform, every chapter.",
                 'published_at' => now()->subDays(12),
+            ],
+            [
+                'slug' => 'circular-2026-third-term-calendar',
+                'title' => 'Circular: third-term calendar and resumption dates',
+                'category' => 'circular',
+                'audience' => 'members',
+                'excerpt' => 'Agreed resumption, mid-term and vacation dates for member schools in Kano State.',
+                'body' => "Dear proprietors,\n\nThe state executive agreed the following dates with the Ministry of Education:\n\n1. **Resumption:** Monday 6 April\n2. **Mid-term break:** 14 to 15 May\n3. **Vacation:** Friday 24 July\n\nPlease share these dates with parents through your fee invoices.\n\nThe signed circular is attached.",
+                'published_at' => now()->subDays(4),
+                'state' => 'Kano',
+                'author' => $kanoChapter,
+            ],
+            [
+                'slug' => 'spotlight-ungogo-bright-future-reading-week',
+                'title' => 'Spotlight: Ungogo school turns reading week into a community festival',
+                'category' => 'spotlight',
+                'excerpt' => 'Parents, local authors and 400 pupils joined a week of reading, spelling bees and story time.',
+                'body' => "Ungogo Bright Future Academy invited parents and two local authors for a week of reading.\n\nThe proprietor says attendance rose and two new families enrolled after the event.\n\nWant your school featured? Tell your chapter executive.",
+                'published_at' => now()->subDays(6),
+                'chapter' => 'Kano Chapter',
+                'author' => $kanoChapter,
+            ],
+            [
+                'slug' => 'scheduled-agm-accreditation-notice',
+                'title' => 'Notice: AGM accreditation opens next week',
+                'category' => 'notice',
+                'excerpt' => 'Bring your membership certificate QR code for accreditation.',
+                'body' => 'Accreditation for the chapter AGM opens next Monday. Each school sends one voting delegate.',
+                'published_at' => now()->addDays(3)->setTime(9, 0),
             ],
             [
                 'slug' => 'kano-chapter-dues-reminder-march',
@@ -91,14 +123,21 @@ class AnnouncementsDemoSeeder extends Seeder
         ];
 
         foreach ($news as $row) {
+            $chapter = isset($row['chapter']) ? Chapter::query()->where('name', $row['chapter'])->first() : null;
+            $stateId = $chapter->state_id ?? (isset($row['state']) ? State::query()->where('name', $row['state'])->value('id') : null);
+
             NewsPost::query()->updateOrCreate(
                 ['slug' => $row['slug']],
                 [
                     'title' => $row['title'],
+                    'category' => $row['category'] ?? 'news',
                     'excerpt' => $row['excerpt'],
                     'body' => $row['body'],
-                    'audience' => 'public',
-                    'level' => 'national',
+                    'audience' => $row['audience'] ?? 'public',
+                    'pinned' => $row['pinned'] ?? false,
+                    'level' => $chapter ? 'chapter' : ($stateId ? 'state' : 'national'),
+                    'state_id' => $stateId,
+                    'chapter_id' => $chapter?->id,
                     'author_id' => ($row['author'] ?? $author)->id,
                     'published_at' => $row['published_at'],
                 ],
@@ -170,7 +209,7 @@ class AnnouncementsDemoSeeder extends Seeder
         foreach ($events as $row) {
             // The organiser's place in the org chain decides who manages the event.
             $chapter = isset($row['chapter']) ? Chapter::query()->where('name', $row['chapter'])->first() : null;
-            $stateId = $chapter->state_id ??(isset($row['state']) ? State::query()->where('name', $row['state'])->value('id') : null);
+            $stateId = $chapter->state_id ?? (isset($row['state']) ? State::query()->where('name', $row['state'])->value('id') : null);
 
             Event::query()->updateOrCreate(
                 ['slug' => $row['slug']],
@@ -194,98 +233,199 @@ class AnnouncementsDemoSeeder extends Seeder
             );
         }
 
+        // School vacancies are posted by the school's proprietor (applications reach them);
+        // the chapter posts its own secretariat role.
         $jobs = [
             [
                 'slug' => 'primary-teacher-al-ihsan',
-                'title' => 'Primary class teacher',
-                'school_name' => 'Al-Ihsan Model Academy',
-                'location' => 'Kano, Nassarawa',
+                'title' => 'Primary class teacher (Basic 3–5)',
+                'school' => 'Al-Ihsan Model Academy',
+                'poster' => '+2348000000004',
+                'location' => 'Nassarawa, Kano',
                 'employment_type' => 'full_time',
-                'contact_email' => 'jobs@alihsan.example',
+                'category' => 'teaching',
+                'openings' => 2,
+                'salary' => [85000, 120000],
                 'contact_phone' => '+2348000000005',
-                'summary' => 'Experienced primary teacher for Basic 3–5. TRCN preferred.',
-                'body' => "Al-Ihsan Model Academy (NAPPS member) seeks a full-time primary teacher.\n\nRequirements:\n- NCE or B.Ed\n- TRCN registration preferred\n- Experience with mixed-ability classes",
+                'summary' => 'Warm, organised class teacher for Basic 3–5 in a growing member school.',
+                'body' => "Al-Ihsan Model Academy is looking for two class teachers for Basic 3 to 5.\n\n## What you will do\n\n- Teach English, Mathematics and Basic Science to one class\n- Keep records and write termly reports\n- Meet parents at open days\n\n## What we offer\n\n- Salary paid on the 25th of every month\n- Lunch and a transport allowance\n- Training with the NAPPS Kano Chapter",
+                'requirements' => "NCE or B.Ed\nTRCN registration (or in progress)\nAt least two years in a primary classroom\nLives within reach of Nassarawa",
                 'closes_at' => now()->addMonth(),
+            ],
+            [
+                'slug' => 'secondary-science-kano-capital',
+                'title' => 'Basic Science teacher (JS 1–3)',
+                'school' => 'Kano Capital International School',
+                'poster' => '+2348000000004',
+                'location' => 'Tarauni, Kano',
+                'employment_type' => 'contract',
+                'category' => 'teaching',
+                'salary' => [100000, 140000],
+                'summary' => 'Two-term contract covering Basic Science and Basic Technology.',
+                'body' => "Two terms remain in this session. Immediate start preferred.\n\nYou will teach JS 1 to JS 3 and run the Thursday science club.",
+                'requirements' => "B.Sc (Ed) or B.Sc in a science subject\nComfortable running practicals",
+                'closes_at' => now()->addDays(5),
             ],
             [
                 'slug' => 'bursar-daura-model',
                 'title' => 'School bursar',
-                'school_name' => 'Daura Model International School',
+                'school' => 'Daura Model International School',
+                'poster' => '+2348000000014',
                 'location' => 'Daura, Katsina',
                 'employment_type' => 'full_time',
+                'category' => 'finance',
+                'salary' => [90000, null],
+                'apply_method' => 'email',
                 'contact_email' => 'admin@dauramodel.example',
                 'contact_phone' => '+2348000000014',
                 'summary' => 'Bursar familiar with fee collection, bank reconciliation and NAPPS dues.',
                 'body' => "Responsible for term invoicing, parent receipts and monthly reports to the proprietor.\n\nMust be comfortable with phones and Excel.",
+                'requirements' => "OND or HND in Accounting\nExcel and mobile banking\nReferences from a previous employer",
                 'closes_at' => now()->addWeeks(3),
-            ],
-            [
-                'slug' => 'secondary-science-kano-capital',
-                'title' => 'Secondary science teacher (JS 1–3)',
-                'school_name' => 'Kano Capital International School',
-                'location' => 'Kano, Tarauni',
-                'employment_type' => 'contract',
-                'contact_email' => 'hr@kanocapital.example',
-                'summary' => 'Part-year contract covering Basic Science and Introductory Technology.',
-                'body' => 'Two terms remaining this session. Immediate start preferred.',
-                'closes_at' => now()->addWeeks(2),
             ],
             [
                 'slug' => 'security-officer-tarauni',
                 'title' => 'School security officer',
-                'school_name' => 'Tarauni Heritage Academy',
-                'location' => 'Kano, Tarauni',
+                'school' => 'Tarauni Heritage Academy',
+                'poster' => '+2348000000016',
+                'location' => 'Tarauni, Kano',
                 'employment_type' => 'full_time',
-                'contact_phone' => '+2348000000003',
-                'summary' => 'Day-shift gate and premises security for a member primary/secondary school.',
+                'category' => 'support',
+                'salary' => [45000, 55000],
+                'contact_phone' => '+2348000000016',
+                'summary' => 'Day-shift gate and premises security for a primary and secondary school.',
                 'body' => 'Must live within commuting distance of Unguwa Uku. References required.',
                 'closes_at' => now()->addMonth(),
             ],
             [
                 'slug' => 'maths-teacher-kaduna-hillcrest',
                 'title' => 'Mathematics teacher (JSS / SSS)',
-                'school_name' => 'Kaduna Hillcrest Schools',
+                'school' => 'Kaduna Hillcrest Schools',
+                'poster' => '+2348000000023',
                 'location' => 'Kaduna North',
                 'employment_type' => 'full_time',
-                'contact_email' => 'hr@hillcrest.example',
-                'contact_phone' => '+2348000000024',
-                'summary' => 'Full-time maths teacher for junior and senior secondary.',
-                'body' => "Requirements: B.Sc/B.Ed Mathematics, TRCN preferred.\n\nCompetitive salary and NAPPS-member benefits.",
+                'category' => 'teaching',
+                'salary' => [120000, 160000],
+                'summary' => 'Full-time maths teacher for junior and senior secondary, WAEC and NECO classes.',
+                'body' => "Teach Mathematics from JSS 1 to SS 3 and prepare SS 3 for WAEC and NECO.\n\nCompetitive salary and NAPPS member benefits.",
+                'requirements' => "B.Sc or B.Ed Mathematics\nTRCN preferred\nWAEC marking experience is a plus",
                 'closes_at' => now()->addWeeks(4),
             ],
             [
                 'slug' => 'nursery-assistant-ungogo',
                 'title' => 'Nursery assistant',
-                'school_name' => 'Ungogo Bright Future Academy',
-                'location' => 'Kano, Ungogo',
-                'employment_type' => 'full_time',
-                'contact_phone' => '+2348000000027',
-                'summary' => 'Warm, patient assistant for Nursery 1–2 classrooms.',
+                'school' => 'Ungogo Bright Future Academy',
+                'poster' => '+2348000000027',
+                'location' => 'Ungogo, Kano',
+                'employment_type' => 'part_time',
+                'category' => 'support',
+                'salary' => [40000, null],
+                'summary' => 'Warm, patient assistant for Nursery 1–2 classrooms, mornings only.',
                 'body' => 'NCE Early Childhood preferred. Immediate start.',
                 'closes_at' => now()->addWeeks(3),
             ],
+            [
+                'slug' => 'kano-chapter-admin-officer',
+                'title' => 'Chapter administrative officer',
+                'chapter' => 'Kano Chapter',
+                'poster' => '+2348000000003',
+                'location' => 'Kano Chapter secretariat',
+                'employment_type' => 'full_time',
+                'category' => 'administration',
+                'salary' => [110000, 130000],
+                'summary' => 'Run the chapter secretariat: records, meetings, dues follow-up and the NAPPS platform.',
+                'body' => "The Kano Chapter needs an organised administrative officer to keep the secretariat running.\n\nYou will keep minutes, follow up dues with schools, prepare AGM accreditation and support schools on the platform.",
+                'requirements' => "HND or degree in any field\nConfident with computers and WhatsApp\nFluent in Hausa and English",
+                'closes_at' => now()->addWeeks(2),
+            ],
+            [
+                'slug' => 'nysc-ict-teacher-barnawa',
+                'title' => 'ICT teacher (NYSC corps member)',
+                'school' => 'Barnawa Prestige Academy',
+                'poster' => '+2348000000025',
+                'location' => 'Barnawa, Kaduna',
+                'employment_type' => 'internship',
+                'category' => 'teaching',
+                'salary' => [30000, null],
+                'summary' => 'Corps members serving in Kaduna: teach Computer Studies from Basic 4 to JSS 3.',
+                'body' => 'Monthly allowance on top of the federal allowance. Accommodation support available.',
+                'closes_at' => null,
+                'filled' => true,
+            ],
         ];
 
+        $users = User::query()->whereIn('phone', collect($jobs)->pluck('poster')->unique()->all())->get()->keyBy('phone');
+        $schools = School::withoutGlobalScopes()->whereIn('name', collect($jobs)->pluck('school')->filter()->all())->get()->keyBy('name');
+
         foreach ($jobs as $row) {
-            JobListing::query()->updateOrCreate(
+            $school = isset($row['school']) ? $schools->get($row['school']) : null;
+            $chapter = isset($row['chapter']) ? Chapter::query()->where('name', $row['chapter'])->first() : null;
+
+            $job = JobListing::query()->updateOrCreate(
                 ['slug' => $row['slug']],
                 [
                     'title' => $row['title'],
-                    'school_name' => $row['school_name'],
+                    'school_name' => $school->name ?? ($row['school'] ?? null),
+                    'school_id' => $school?->id,
+                    'level' => $school ? 'school' : ($chapter ? 'chapter' : 'national'),
+                    'state_id' => $school->state_id ?? $chapter?->state_id,
+                    'chapter_id' => $school->chapter_id ?? $chapter?->id,
                     'location' => $row['location'],
                     'employment_type' => $row['employment_type'],
+                    'category' => $row['category'],
+                    'openings' => $row['openings'] ?? 1,
+                    'salary_min' => $row['salary'][0] * 100,
+                    'salary_max' => isset($row['salary'][1]) ? $row['salary'][1] * 100 : null,
+                    'apply_method' => $row['apply_method'] ?? 'platform',
                     'contact_email' => $row['contact_email'] ?? null,
                     'contact_phone' => $row['contact_phone'] ?? null,
                     'summary' => $row['summary'],
                     'body' => $row['body'],
-                    'author_id' => $author->id,
-                    'published_at' => now()->subHours(random_int(2, 48)),
+                    'requirements' => $row['requirements'] ?? null,
+                    'author_id' => ($users->get($row['poster']) ?? $author)->id,
+                    'published_at' => now()->subHours(random_int(2, 96)),
                     'closes_at' => $row['closes_at'],
+                    'filled_at' => ($row['filled'] ?? false) ? now()->subDays(2) : null,
                 ],
             );
+
+            if ($job->slug === 'primary-teacher-al-ihsan') {
+                $this->applicants($job);
+            }
         }
 
         $this->engagement($author);
+    }
+
+    /**
+     * A few people applying for the Al-Ihsan role, at different stages.
+     */
+    private function applicants(JobListing $job): void
+    {
+        $people = [
+            ['Aisha Musa Danjuma', '+2348031110001', 'aisha.danjuma@example.com', 'Gwale, Kano', 'nce', 4, JobApplication::NEW, 'I have taught Basic 4 for four years at a community school in Gwale. I love phonics and I run a reading corner in my class. I would like to grow in a structured school like yours.'],
+            ['Ibrahim Sule', '+2348031110002', null, 'Nassarawa, Kano', 'bachelors', 6, JobApplication::SHORTLISTED, 'B.Ed Primary Education (BUK), six years teaching Basic 3 to 5. TRCN registered. I live ten minutes from the school.'],
+            ['Grace Okafor', '+2348031110003', 'grace.okafor@example.com', 'Sabon Gari, Kano', 'pgde', 3, JobApplication::INTERVIEW, 'Science graduate with a PGDE. I teach Basic Science with simple experiments pupils can do at home, and I have helped pupils prepare for common entrance.'],
+            ['Musa Abdullahi', '+2348031110004', null, 'Dala, Kano', 'ssce', 0, JobApplication::REJECTED, 'I finished secondary school and I am waiting for admission. I am patient with children and I have helped at my church Sunday school.'],
+        ];
+
+        foreach ($people as $i => [$name, $phone, $email, $location, $qualification, $years, $status, $note]) {
+            JobApplication::query()->firstOrNew(['job_listing_id' => $job->id, 'phone' => $phone])
+                ->forceFill([
+                    'name' => $name,
+                    'email' => $email,
+                    'location' => $location,
+                    'qualification' => $qualification,
+                    'experience_years' => $years,
+                    'cover_note' => $note,
+                    'status' => $status,
+                    'viewed_at' => $status === JobApplication::NEW ? null : now()->subDays(1),
+                    'status_changed_at' => now()->subDays(3 - min($i, 2)),
+                    'consented_at' => now()->subDays(4 - $i),
+                    'created_at' => now()->subDays(4 - $i),
+                ])
+                ->save();
+        }
     }
 
     /**

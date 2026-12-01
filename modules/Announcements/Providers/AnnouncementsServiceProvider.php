@@ -7,14 +7,21 @@ use App\Support\Modules\ModuleServiceProvider;
 use App\Support\Navigation\Navigation;
 use App\Support\Navigation\NavItem;
 use App\Support\Notifications\NotificationPreferences;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\View;
 use Modules\Announcements\Http\Composers\HomeHighlights;
 use Modules\Announcements\Models\Election;
 use Modules\Announcements\Models\Event;
+use Modules\Announcements\Models\JobApplication;
+use Modules\Announcements\Models\JobListing;
+use Modules\Announcements\Models\NewsPost;
 use Modules\Announcements\Notifications\EventNotice;
+use Modules\Announcements\Notifications\NewJobApplication;
 use Modules\Announcements\Policies\ElectionPolicy;
 use Modules\Announcements\Policies\EventPolicy;
+use Modules\Announcements\Policies\JobListingPolicy;
+use Modules\Announcements\Policies\NewsPostPolicy;
 
 /**
  * News & updates, events/webinars, job board, plus (later) circulars,
@@ -56,7 +63,8 @@ class AnnouncementsServiceProvider extends ModuleServiceProvider
                 label: 'Jobs',
                 route: 'jobs.manage',
                 icon: 'briefcase',
-                roles: self::EXECUTIVES,
+                // Schools post their own vacancies and review applicants.
+                roles: [...self::EXECUTIVES, Role::Proprietor],
                 order: 57,
                 active: 'jobs.*',
                 permission: 'jobs.manage',
@@ -110,11 +118,19 @@ class AnnouncementsServiceProvider extends ModuleServiceProvider
     protected function bootModule(): void
     {
         $this->app->make(NotificationPreferences::class)
-            ->register(EventNotice::CATEGORY, 'Events', 'Cancellations, a place opening up on a waitlist, and check-in duties.', ['sms' => true, 'mail' => true], order: 15);
+            ->register(EventNotice::CATEGORY, 'Events', 'Cancellations, a place opening up on a waitlist, and check-in duties.', ['sms' => true, 'mail' => true], order: 15)
+            ->register(NewJobApplication::CATEGORY, 'Job board', 'Someone applied for a role you posted.', ['sms' => false, 'mail' => true], order: 16);
 
         View::composer('announcements::home.highlights', HomeHighlights::class);
 
         Gate::policy(Event::class, EventPolicy::class);
         Gate::policy(Election::class, ElectionPolicy::class);
+        Gate::policy(NewsPost::class, NewsPostPolicy::class);
+        Gate::policy(JobListing::class, JobListingPolicy::class);
+
+        // Applications are kept for a year after the role closes (NDPA), then removed with their CVs.
+        $this->callAfterResolving(Schedule::class, function (Schedule $schedule) {
+            $schedule->command('model:prune', ['--model' => [JobApplication::class]])->dailyAt('03:15')->withoutOverlapping()->onOneServer();
+        });
     }
 }

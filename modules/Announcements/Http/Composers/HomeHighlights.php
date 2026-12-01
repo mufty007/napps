@@ -29,6 +29,6 @@ class HomeHighlights
             ->where('audience', 'public')
             ->latest('published_at')
             ->limit(3)
-            ->get(['id', 'slug', 'title', 'excerpt', 'body', 'published_at']));
+            ->get(['id', 'slug', 'title', 'category', 'excerpt', 'body', 'published_at']));
     }
 }

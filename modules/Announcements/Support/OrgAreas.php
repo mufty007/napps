@@ -4,28 +4,32 @@ namespace Modules\Announcements\Support;
 
 use App\Enums\ScopeLevel;
 use App\Models\Chapter;
+use App\Models\School;
 use App\Models\State;
 use App\Support\Scope\ActiveContext;
 
 /**
- * Where in the org chain an executive may organise events: national can
- * pick anywhere, a state itself or one of its chapters, a chapter itself.
- * A chapter event also records its state, so state executives see it.
+ * Where in the org chain the active role may publish (events, news, jobs):
+ * national can pick anywhere, a state itself or one of its chapters, a
+ * chapter itself. A chapter item also records its state, so state executives
+ * see it. Job listings may also belong to a school (its proprietor posts them).
  */
-class EventAreas
+class OrgAreas
 {
-    /** @var array<string, string>|null */
-    private ?array $options = null;
+    /** @var array<string, array<string, string>> */
+    private array $options = [];
 
     public function __construct(private readonly ActiveContext $context) {}
 
     /**
-     * @return array<string, string> "national" | "state:{id}" | "chapter:{id}" => label
+     * @return array<string, string> "national" | "state:{id}" | "chapter:{id}" | "school:{id}" => label
      */
-    public function options(): array
+    public function options(bool $withSchool = false): array
     {
-        if ($this->options !== null) {
-            return $this->options;
+        $cacheKey = $withSchool ? 'school' : 'org';
+
+        if (isset($this->options[$cacheKey])) {
+            return $this->options[$cacheKey];
         }
 
         $options = [];
@@ -58,26 +62,33 @@ class EventAreas
                 }
                 break;
 
+            case ScopeLevel::School:
+                $school = $withSchool ? School::query()->find($this->context->schoolId(), ['id', 'name']) : null;
+                if ($school) {
+                    $options['school:'.$school->id] = $school->name;
+                }
+                break;
+
             default:
                 break;
         }
 
-        return $this->options = $options;
+        return $this->options[$cacheKey] = $options;
     }
 
-    public function default(): ?string
+    public function default(bool $withSchool = false): ?string
     {
-        return array_key_first($this->options());
+        return array_key_first($this->options($withSchool));
     }
 
     /**
      * Columns for an area key the active role may use.
      *
-     * @return array{level: string, state_id: int|null, chapter_id: int|null}
+     * @return array{level: string, state_id: int|null, chapter_id: int|null, school_id?: int|null}
      */
-    public function resolve(string $key): array
+    public function resolve(string $key, bool $withSchool = false): array
     {
-        abort_unless(array_key_exists($key, $this->options()), 403);
+        abort_unless(array_key_exists($key, $this->options($withSchool)), 403);
 
         if ($key === 'national') {
             return ['level' => 'national', 'state_id' => null, 'chapter_id' => null];
@@ -89,8 +100,28 @@ class EventAreas
             return ['level' => 'state', 'state_id' => (int) $id, 'chapter_id' => null];
         }
 
+        if ($type === 'school') {
+            $school = School::query()->findOrFail((int) $id, ['id', 'state_id', 'chapter_id']);
+
+            return ['level' => 'school', 'state_id' => $school->state_id, 'chapter_id' => $school->chapter_id, 'school_id' => $school->id];
+        }
+
         $chapter = Chapter::query()->findOrFail((int) $id, ['id', 'state_id']);
 
         return ['level' => 'chapter', 'state_id' => $chapter->state_id, 'chapter_id' => $chapter->id];
+    }
+
+    /**
+     * The area key an existing item sits in.
+     */
+    public static function keyFor(?string $level, ?int $stateId, ?int $chapterId, ?int $schoolId = null): ?string
+    {
+        return match ($level) {
+            'national' => 'national',
+            'state' => $stateId ? 'state:'.$stateId : null,
+            'chapter' => $chapterId ? 'chapter:'.$chapterId : null,
+            'school' => $schoolId ? 'school:'.$schoolId : null,
+            default => null,
+        };
     }
 }

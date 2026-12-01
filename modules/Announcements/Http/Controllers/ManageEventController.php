@@ -13,7 +13,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Modules\Announcements\Models\Event;
 use Modules\Announcements\Services\EventAttendance;
-use Modules\Announcements\Support\EventAreas;
+use Modules\Announcements\Support\OrgAreas;
 
 /**
  * Organisers (events.manage) schedule, publish, edit and cancel the events
@@ -25,7 +25,7 @@ class ManageEventController extends Controller
 
     public function __construct(
         private readonly ActiveContext $context,
-        private readonly EventAreas $areas,
+        private readonly OrgAreas $areas,
         private readonly EventAttendance $attendance,
     ) {}
 

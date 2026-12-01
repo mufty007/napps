@@ -29,11 +29,11 @@
             <div class="mt-10 grid gap-5 md:grid-cols-3">
                 @foreach ($homeNews as $post)
                     <article class="group relative flex flex-col rounded-3xl border border-line bg-canvas p-6 transition hover:border-brand-200 hover:bg-white hover:shadow-card focus-within:ring-2 focus-within:ring-brand-600" x-reveal>
-                        <time class="text-xs font-semibold uppercase tracking-wider text-brand-700" datetime="{{ $post->published_at?->toDateString() }}">{{ $post->published_at?->translatedFormat('j M Y') }}</time>
+                        <p class="text-xs font-semibold uppercase tracking-wider"><span class="text-brand-700">{{ $post->categoryLabel() }}</span> <span class="text-muted">· <time datetime="{{ $post->published_at?->toDateString() }}">{{ $post->published_at?->translatedFormat('j M Y') }}</time></span></p>
                         <h3 class="mt-3 text-lg font-semibold leading-snug text-ink text-pretty">
                             <a href="{{ route('news.show', $post) }}" class="outline-none after:absolute after:inset-0">{{ $post->title }}</a>
                         </h3>
-                        <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-muted">{{ $post->excerpt ?: Str::limit(strip_tags($post->body), 160) }}</p>
+                        <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-muted">{{ $post->summary(160) }}</p>
                         <span class="mt-auto inline-flex items-center gap-1 pt-5 text-sm font-semibold text-brand-700" aria-hidden="true">{{ __('Read more') }}<x-ui.icon name="arrow-right" size="size-4" class="transition-transform motion-safe:group-hover:translate-x-0.5" /></span>
                     </article>
                 @endforeach

@@ -71,11 +71,7 @@
 
             <x-ui.card :title="__('Details')">
                 <div class="space-y-5">
-                    <div class="space-y-1.5">
-                        <label for="body" class="block text-sm font-medium text-ink">{{ __('Description') }}</label>
-                        <textarea id="body" name="body" rows="7" maxlength="20000" class="{{ $textarea }}">{{ old('body', $event->body) }}</textarea>
-                        @error('body') <p class="text-sm font-medium text-danger">{{ $message }}</p> @enderror
-                    </div>
+                    <x-ui.markdown name="body" :label="__('Description')" :value="$event->body" rows="7" maxlength="20000" />
                     <div class="space-y-1.5">
                         <label for="agenda" class="block text-sm font-medium text-ink">{{ __('Agenda') }}</label>
                         <textarea id="agenda" name="agenda" rows="5" aria-describedby="agenda-hint" placeholder="09:00 | Registration&#10;10:00 | Opening and welcome&#10;12:30 | Lunch" class="{{ $textarea }} font-mono text-sm">{{ old('agenda', $event->agendaText()) }}</textarea>

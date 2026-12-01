@@ -1,9 +1,9 @@
-@props(['title' => null])
+@props(['title' => null, 'description' => null, 'image' => null])
 @php
     $links = [
         ['events.index', ['events.index', 'events.show'], __('Events'), __('Events & webinars'), 'calendar-days'],
-        ['news.index', ['news.*'], __('News'), __('News & updates'), 'newspaper'],
-        ['jobs.index', ['jobs.index', 'jobs.show'], __('Jobs'), __('Job board'), 'briefcase'],
+        ['news.index', ['news.index', 'news.show'], __('News'), __('News & updates'), 'newspaper'],
+        ['jobs.index', ['jobs.index', 'jobs.show', 'jobs.apply', 'jobs.application'], __('Jobs'), __('Job board'), 'briefcase'],
         ['benefits', ['benefits'], __('Benefits'), __('Member benefits'), 'gift'],
     ];
     if (Route::has('verify.index')) {
@@ -13,7 +13,7 @@
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full scroll-smooth">
 <head>
-    <x-layouts.partials.head :title="$title" />
+    <x-layouts.partials.head :title="$title" :description="$description" :image="$image" />
     {{-- resources/js/navigate.js swaps [data-nav-region] blocks between public pages: no full reloads. --}}
     <meta name="napps-shell" content="public">
 </head>

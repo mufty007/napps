@@ -115,7 +115,7 @@ final class PermissionMatrix
                 'fees.structures.manage', 'fees.invoices.manage', 'fees.payments.record', 'fees.arrears.view',
                 'records.students.manage', 'records.staff.manage', 'records.transfers.manage', 'records.debtor-check',
                 'claims.open', 'leases.manage', 'surveys.respond', 'templates.use', 'community.access',
-                'elections.vote', 'directory.view', 'complaints.file',
+                'elections.vote', 'directory.view', 'complaints.file', 'jobs.manage',
             ],
 
             Role::Bursar->value => [

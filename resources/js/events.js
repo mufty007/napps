@@ -201,6 +201,9 @@ export function registerEvents(Alpine) {
                     /* closed */
                 }
             }
+            await this.copy();
+        },
+        async copy() {
             try {
                 await navigator.clipboard.writeText(url);
                 this.copied = true;

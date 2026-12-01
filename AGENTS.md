@@ -27,6 +27,13 @@ Horizon, Reverb, Scout, DomPDF, Laravel Excel; Pest, Larastan, Pint.
 - `App\Support\Dashboard\DashboardWidgets` - modules add cards to role home
   dashboards (fed by their own view composers).
 - Money is integer kobo everywhere; `App\Support\Money` formats and parses naira.
+- Long text (news, job and event descriptions) is Markdown: edit it with
+  `<x-ui.markdown>` (toolbar + server preview), render it with
+  `Modules\Announcements\Support\Markdown::render()` (raw HTML stripped,
+  unsafe links dropped) inside a `.prose-napps` block.
+- Job applicants have no account: they get a reference and a signed status
+  link by SMS. Only the employer (the school, for a school's vacancy) sees
+  their details and CVs (`JobListingPolicy::reviewApplications`).
 
 ## Access model
 

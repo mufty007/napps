@@ -3,105 +3,85 @@
 namespace Modules\Announcements\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\RedirectResponse;
+use App\Models\State;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
+use Modules\Announcements\Models\JobApplication;
 use Modules\Announcements\Models\JobListing;
 
+/**
+ * The public job board: open roles at member schools and chapters, with
+ * search and filters, and the job page with its "Apply" panel.
+ */
 class JobBoardController extends Controller
 {
-    public function index(): View
+    private const PER_PAGE = 12;
+
+    public function index(Request $request): View
     {
+        $filters = [
+            'q' => mb_substr(trim((string) $request->query('q')), 0, 80),
+            'state' => ctype_digit((string) $request->query('state')) ? (int) $request->query('state') : null,
+            'category' => in_array($request->query('category'), JobListing::CATEGORIES, true) ? (string) $request->query('category') : '',
+            'type' => in_array($request->query('type'), JobListing::TYPES, true) ? (string) $request->query('type') : '',
+            'sort' => $request->query('sort') === 'closing' ? 'closing' : 'newest',
+        ];
+
         $jobs = JobListing::query()
             ->open()
-            ->with('school')
-            ->latest('published_at')
-            ->paginate(12);
+            ->search($filters['q'])
+            ->when($filters['state'], fn (Builder $q, int $state) => $q->where('state_id', $state))
+            ->when($filters['category'] !== '', fn (Builder $q) => $q->where('category', $filters['category']))
+            ->when($filters['type'] !== '', fn (Builder $q) => $q->where('employment_type', $filters['type']))
+            ->with(['school:id,name', 'state:id,name', 'chapter:id,name'])
+            ->when(
+                $filters['sort'] === 'closing',
+                fn (Builder $q) => $q->orderByRaw('closes_at is null')->orderBy('closes_at'),
+                fn (Builder $q) => $q->latest('published_at'),
+            )
+            ->orderByDesc('id')
+            ->paginate(self::PER_PAGE)
+            ->withQueryString();
 
-        return view('announcements::jobs.index', compact('jobs'));
-    }
-
-    public function show(JobListing $job): View
-    {
-        abort_unless(
-            $job->published_at
-            && $job->published_at->lte(now())
-            && ($job->closes_at === null || $job->closes_at->gte(now())),
-            404
-        );
-
-        $job->loadMissing('school');
-
-        return view('announcements::jobs.show', compact('job'));
-    }
-
-    public function manage(): View
-    {
-        Gate::authorize('jobs.manage');
-
-        $jobs = JobListing::query()->with('school')->latest('published_at')->latest('id')->paginate(20);
-
-        return view('announcements::jobs.manage', compact('jobs'));
-    }
-
-    public function create(): View
-    {
-        Gate::authorize('jobs.manage');
-
-        return view('announcements::jobs.form', ['job' => new JobListing(['employment_type' => 'full_time'])]);
-    }
-
-    public function store(Request $request): RedirectResponse
-    {
-        Gate::authorize('jobs.manage');
-
-        $data = $this->validated($request);
-        JobListing::query()->create([
-            ...$data,
-            'author_id' => $request->user()->id,
-            'published_at' => $request->boolean('publish') ? now() : null,
+        return view('announcements::jobs.index', [
+            'jobs' => $jobs,
+            'filters' => $filters,
+            'filtered' => $filters['q'] !== '' || $filters['state'] !== null || $filters['category'] !== '' || $filters['type'] !== '',
+            // Plain array: the cache only unserialises scalars and arrays.
+            'states' => Cache::remember('events.state-options', now()->addHour(), fn (): array => State::query()->orderBy('name')->pluck('name', 'id')->all()),
         ]);
-
-        return redirect()->route('jobs.manage')->with('status', __('Job listing saved.'));
     }
 
-    public function edit(JobListing $job): View
+    public function show(Request $request, JobListing $job): View
     {
-        Gate::authorize('jobs.manage');
+        $job->load(['school:id,name,lga,membership_status', 'state:id,name', 'chapter:id,name']);
 
-        return view('announcements::jobs.form', compact('job'));
-    }
+        $canManage = $request->user() !== null && Gate::allows('manage', $job);
+        abort_unless($job->isPublished() || $canManage, 404);
 
-    public function update(Request $request, JobListing $job): RedirectResponse
-    {
-        Gate::authorize('jobs.manage');
+        $applied = $request->user()
+            ? JobApplication::query()->where('job_listing_id', $job->id)->where('user_id', $request->user()->id)->first()
+            : null;
 
-        $job->fill($this->validated($request));
-        if ($request->boolean('publish') && ! $job->published_at) {
-            $job->published_at = now();
-        }
-        if ($request->boolean('unpublish')) {
-            $job->published_at = null;
-        }
-        $job->save();
+        $similar = JobListing::query()
+            ->open()
+            ->whereKeyNot($job->getKey())
+            ->with(['school:id,name', 'state:id,name', 'chapter:id,name'])
+            ->orderByRaw('case when category = ? then 0 else 1 end', [$job->category])
+            ->orderByRaw('case when state_id = ? then 0 else 1 end', [(int) $job->state_id])
+            ->latest('published_at')
+            ->limit(4)
+            ->get();
 
-        return redirect()->route('jobs.manage')->with('status', __('Job listing updated.'));
-    }
-
-    /** @return array<string, mixed> */
-    private function validated(Request $request): array
-    {
-        return $request->validate([
-            'title' => ['required', 'string', 'max:180'],
-            'school_name' => ['nullable', 'string', 'max:180'],
-            'location' => ['nullable', 'string', 'max:180'],
-            'employment_type' => ['required', 'in:full_time,part_time,contract'],
-            'contact_email' => ['nullable', 'email', 'max:255'],
-            'contact_phone' => ['nullable', 'string', 'max:40'],
-            'summary' => ['nullable', 'string', 'max:1000'],
-            'body' => ['required', 'string', 'max:20000'],
-            'closes_at' => ['nullable', 'date', 'after:today'],
+        return view('announcements::jobs.show', [
+            'job' => $job,
+            'canManage' => $canManage,
+            'canReview' => $request->user() !== null && Gate::allows('reviewApplications', $job),
+            'applied' => $applied,
+            'similar' => $similar,
         ]);
     }
 }

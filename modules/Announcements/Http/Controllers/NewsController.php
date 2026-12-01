@@ -3,94 +3,118 @@
 namespace Modules\Announcements\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\RedirectResponse;
+use App\Support\Scope\ActiveContext;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 use Modules\Announcements\Models\NewsPost;
+use Modules\Announcements\Policies\NewsPostPolicy;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
+/**
+ * The public News & updates hub and the article page. Members-only posts are
+ * listed for signed-in members; anyone else who follows a link sees the
+ * headline and a prompt to sign in.
+ */
 class NewsController extends Controller
 {
-    public function index(): View
+    private const PER_PAGE = 12;
+
+    public function __construct(private readonly ActiveContext $context) {}
+
+    public function index(Request $request): View
     {
+        $member = NewsPostPolicy::isMember($this->context);
+        $filters = [
+            'category' => in_array($request->query('category'), NewsPost::CATEGORIES, true) ? (string) $request->query('category') : '',
+            'q' => mb_substr(trim((string) $request->query('q')), 0, 80),
+        ];
+
         $posts = NewsPost::query()
             ->published()
-            ->where('audience', 'public')
-            ->latest('published_at')
-            ->paginate(12);
+            ->visibleTo($member)
+            ->when($filters['category'] !== '', fn (Builder $q) => $q->where('category', $filters['category']))
+            ->search($filters['q'])
+            ->with(['media', 'state:id,name', 'chapter:id,name'])
+            // Pinned posts lead; then newest first.
+            ->orderByDesc('pinned')
+            ->orderByDesc('published_at')
+            ->orderByDesc('id')
+            ->paginate(self::PER_PAGE)
+            ->withQueryString();
 
-        return view('announcements::news.index', compact('posts'));
-    }
+        $lead = $filters['q'] === '' && $posts->onFirstPage() ? $posts->first() : null;
 
-    public function show(NewsPost $news): View
-    {
-        abort_unless($news->isPublished() && $news->audience === 'public', 404);
-
-        return view('announcements::news.show', ['post' => $news]);
-    }
-
-    public function manage(): View
-    {
-        Gate::authorize('announcements.send');
-
-        $posts = NewsPost::query()->latest('published_at')->latest('id')->paginate(20);
-
-        return view('announcements::news.manage', compact('posts'));
-    }
-
-    public function create(): View
-    {
-        Gate::authorize('announcements.send');
-
-        return view('announcements::news.form', ['post' => new NewsPost]);
-    }
-
-    public function store(Request $request): RedirectResponse
-    {
-        Gate::authorize('announcements.send');
-
-        $data = $this->validated($request);
-        $post = NewsPost::query()->create([
-            ...$data,
-            'author_id' => $request->user()->id,
-            'published_at' => $request->boolean('publish') ? now() : null,
+        return view('announcements::news.index', [
+            'posts' => $posts,
+            'lead' => $lead,
+            'filters' => $filters,
+            'filtered' => $filters['category'] !== '' || $filters['q'] !== '',
         ]);
-
-        return redirect()->route('news.manage')->with('status', __('News post saved.'));
     }
 
-    public function edit(NewsPost $news): View
+    public function show(Request $request, NewsPost $news): View
     {
-        Gate::authorize('announcements.send');
+        $news->load(['media', 'state:id,name', 'chapter:id,name', 'author:id,name']);
 
-        return view('announcements::news.form', ['post' => $news]);
+        $canManage = $request->user() !== null && Gate::allows('manage', $news);
+        abort_unless($news->isPublished() || $canManage, 404);
+
+        // Members-only and the reader is not a member: show the headline, not the story.
+        $locked = ! Gate::allows('view', $news);
+
+        $more = NewsPost::query()
+            ->published()
+            ->visibleTo(NewsPostPolicy::isMember($this->context))
+            ->whereKeyNot($news->getKey())
+            ->with(['media', 'state:id,name', 'chapter:id,name'])
+            ->orderByRaw('case when category = ? then 0 else 1 end', [$news->category])
+            ->orderByDesc('published_at')
+            ->limit(3)
+            ->get();
+
+        return view('announcements::news.show', [
+            'post' => $news,
+            'locked' => $locked,
+            'canManage' => $canManage,
+            'files' => $locked ? collect() : $news->getMedia('files'),
+            'more' => $more,
+        ]);
     }
 
-    public function update(Request $request, NewsPost $news): RedirectResponse
+    public function cover(Request $request, NewsPost $news): BinaryFileResponse
     {
-        Gate::authorize('announcements.send');
+        abort_unless($news->isPublished() || ($request->user() !== null && Gate::allows('manage', $news)), 404);
 
-        $news->fill($this->validated($request));
-        if ($request->boolean('publish') && ! $news->published_at) {
-            $news->published_at = now();
-        }
-        if ($request->boolean('unpublish')) {
-            $news->published_at = null;
-        }
-        $news->save();
+        $media = $news->getFirstMedia('cover');
+        abort_if($media === null, 404);
 
-        return redirect()->route('news.manage')->with('status', __('News post updated.'));
+        $conversion = ! $request->boolean('full') && $media->hasGeneratedConversion('card') ? 'card' : '';
+        $public = $news->isPublished() && ! $news->isMembersOnly();
+
+        return response()->file($media->getPath($conversion), [
+            // The URL carries ?v=<updated time>, so a new cover gets a new URL.
+            'Cache-Control' => ($public ? 'public' : 'private').', max-age=2592000, immutable',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
     }
 
-    /** @return array<string, mixed> */
-    private function validated(Request $request): array
+    /** An attachment (circular PDF, form...), for whoever may read the post. */
+    public function file(Request $request, NewsPost $news, Media $media): BinaryFileResponse
     {
-        return $request->validate([
-            'title' => ['required', 'string', 'max:180'],
-            'excerpt' => ['nullable', 'string', 'max:500'],
-            'body' => ['required', 'string', 'max:20000'],
-            'audience' => ['required', 'in:public,members,parents'],
-            'level' => ['required', 'in:national,state,chapter'],
+        abort_unless(
+            $media->model_type === $news->getMorphClass()
+            && (int) $media->model_id === $news->getKey()
+            && $media->collection_name === 'files',
+            404,
+        );
+        abort_unless(Gate::allows('view', $news), $request->user() ? 403 : 404);
+
+        return response()->download($media->getPath(), $media->file_name, [
+            'Cache-Control' => 'private, max-age=3600',
+            'X-Content-Type-Options' => 'nosniff',
         ]);
     }
 }

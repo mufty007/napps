@@ -236,7 +236,7 @@
                             <p class="mt-3 text-lg leading-relaxed text-ink">{{ $event->summary }}</p>
                         @endif
                         @if ($event->body)
-                            <div class="mt-4 whitespace-pre-wrap text-base leading-relaxed text-muted">{{ $event->body }}</div>
+                            <div class="prose-napps prose-napps-sm mt-4">{{ \Modules\Announcements\Support\Markdown::render($event->body) }}</div>
                         @endif
                     </section>
                 @endif
