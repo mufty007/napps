@@ -239,16 +239,16 @@ class NewsPost extends Model implements HasMedia
         };
     }
 
-    /** Category colour for covers without an image: [from, to] Tailwind classes. */
+    /** Solid category colour (a Tailwind bg class) for covers without an image. */
     public function categoryTone(): string
     {
         return match ($this->category) {
-            'circular' => 'from-sky to-ink-700',
-            'notice' => 'from-accent-500 to-accent-600',
-            'press' => 'from-ink-700 to-ink',
-            'spotlight' => 'from-brand-500 to-forest',
+            'circular' => 'bg-sky',
+            'notice' => 'bg-accent-600',
+            'press' => 'bg-ink-700',
+            'spotlight' => 'bg-brand-700',
             // Plain news varies a little, so a page of cards without photos does not look copy-pasted.
-            default => ['from-brand-600 to-forest-700', 'from-naija to-forest', 'from-forest-700 to-ink-700'][$this->getKey() % 3],
+            default => ['bg-brand-600', 'bg-naija', 'bg-forest-700'][$this->getKey() % 3],
         };
     }
 

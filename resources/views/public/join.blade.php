@@ -1,25 +1,22 @@
 <x-layouts.public :title="__('Join NAPPS')">
-    <section class="relative overflow-hidden bg-canvas">
-        <div
-            class="pointer-events-none absolute inset-0"
-            style="background: radial-gradient(55% 60% at 90% 0%, color-mix(in oklch, var(--color-brand-600) 12%, transparent), transparent 70%);"
-            aria-hidden="true"
-        ></div>
-        <div class="relative mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
-            <div class="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
+    <section class="bg-brand-700 text-white">
+        <div class="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
+            <div class="flex flex-col gap-10 lg:flex-row lg:items-center lg:justify-between">
                 <div class="max-w-2xl" data-enter>
-                    <p class="kicker">{{ __('School membership') }}</p>
-                    <h1 class="display-2 mt-4 text-ink">{{ __('Join your state hub and chapter') }}</h1>
-                    <p class="mt-5 text-lg leading-relaxed text-muted">
+                    <p class="kicker !text-accent-300">{{ __('School membership') }}</p>
+                    <h1 class="display-2 mt-4 text-white">{{ __('Join your state hub and chapter') }}</h1>
+                    <p class="mt-5 text-lg leading-relaxed text-white/85">
                         {{ __('Private schools join NAPPS through the chapter that covers their state and LGA. Your chapter verifies the school, your state approves it, and you receive a digital membership certificate.') }}
                     </p>
                 </div>
-                <img src="{{ asset('images/napps-seal.png') }}" alt="{{ config('napps.full_name') }}" class="mx-auto h-40 w-auto lg:mx-0 lg:h-48" width="238" height="222" decoding="async">
+                <span class="mx-auto shrink-0 rounded-[2rem] bg-white p-5 lg:mx-0">
+                    <img src="{{ asset('images/napps-seal.png') }}" alt="{{ config('napps.full_name') }}" class="h-32 w-auto lg:h-40" width="238" height="222" decoding="async">
+                </span>
             </div>
         </div>
     </section>
 
-    <section class="mx-auto max-w-6xl px-4 pb-16 pt-4 sm:px-6 sm:pb-20">
+    <section class="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
         <h2 class="text-2xl font-bold tracking-tight text-ink">{{ __('How registration works') }}</h2>
         <ol class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             @foreach ([

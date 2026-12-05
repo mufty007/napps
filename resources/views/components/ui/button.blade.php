@@ -21,6 +21,9 @@
         'secondary' => 'border border-line bg-white text-ink hover:bg-chip active:bg-line',
         'ghost' => 'text-ink hover:bg-chip active:bg-line',
         'danger' => 'bg-danger text-white hover:bg-danger/90 active:bg-danger/80',
+        // For solid brand or ink panels (landing hero, verify header, CTAs).
+        'inverse' => 'bg-white text-brand-800 hover:bg-brand-50 active:bg-brand-100',
+        'inverse-outline' => 'border border-white/40 text-white hover:border-white hover:bg-white/10 active:bg-white/15',
         'accent' => $brand,
     ];
     $classes = 'inline-flex items-center justify-center rounded-xl font-semibold transition-colors duration-150 select-none disabled:pointer-events-none disabled:opacity-50 '

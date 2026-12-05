@@ -149,8 +149,8 @@
 
         {{-- Right rail --}}
         <aside class="hidden space-y-4 lg:block">
-            <section class="overflow-hidden rounded-2xl bg-white border border-line border-line">
-                <div class="h-14 bg-gradient-to-r from-brand-700 to-brand-500"></div>
+            <section class="overflow-hidden rounded-2xl border border-line bg-white">
+                <div class="h-14 bg-brand-700"></div>
                 <div class="-mt-7 px-4 pb-4">
                     <x-ui.avatar :user="$me" size="size-14" class="ring-4" />
                     <p class="mt-2 font-semibold text-ink">{{ $me->name }}</p>

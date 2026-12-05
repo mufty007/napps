@@ -16,9 +16,8 @@
     }
 @endphp
 <x-layouts.public :title="__('Job board')" :description="__('Teaching, leadership and support roles at NAPPS member schools across Nigeria. Apply online in minutes.')">
-    <section class="relative overflow-hidden border-b border-line bg-white">
-        <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(rgb(0_136_64/0.07)_1px,transparent_1px)] bg-size-[18px_18px] [mask-image:linear-gradient(to_bottom,black,transparent)]" aria-hidden="true"></div>
-        <div class="relative mx-auto max-w-6xl px-4 pt-10 pb-6 sm:px-6 sm:pt-14">
+    <section class="border-b border-line bg-white">
+        <div class="mx-auto max-w-6xl px-4 pt-10 pb-6 sm:px-6 sm:pt-14">
             <div data-enter class="max-w-2xl">
                 <p class="kicker">{{ __('Careers in education') }}</p>
                 <h1 class="mt-2 text-[34px] font-bold leading-[1.05] tracking-[-0.03em] text-ink text-balance sm:text-5xl">{{ __('Find your next school') }}</h1>

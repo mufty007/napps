@@ -27,24 +27,22 @@
         </main>
 
         {{-- Decorative side --}}
-        <aside class="relative hidden overflow-hidden bg-ink text-white lg:flex lg:flex-col lg:justify-between lg:p-12">
-            <div class="pointer-events-none absolute -right-24 -top-24 size-96 rounded-full bg-brand-600/30 blur-3xl" aria-hidden="true"></div>
-            <div class="pointer-events-none absolute -bottom-32 -left-20 size-[28rem] rounded-full bg-brand-400/20 blur-3xl" aria-hidden="true"></div>
-            <div class="pointer-events-none absolute right-16 top-1/2 size-40 rounded-full border border-white/10" aria-hidden="true"></div>
-
-            <p class="kicker relative !text-brand-300">{{ config('napps.name') }} · {{ __('Member Schools') }}</p>
+        <aside class="relative hidden overflow-hidden bg-brand-700 text-white lg:flex lg:flex-col lg:justify-between lg:p-12">
+            <p class="kicker relative !text-accent-300">{{ config('napps.name') }} · {{ __('Member Schools') }}</p>
 
             <div class="relative max-w-md">
-                <img src="{{ asset('images/napps-seal.png') }}" alt="" class="mb-8 h-28 w-auto" width="238" height="222" decoding="async">
+                <span class="mb-8 inline-block rounded-3xl bg-white p-4">
+                    <img src="{{ asset('images/napps-seal.png') }}" alt="" class="h-24 w-auto" width="238" height="222" decoding="async">
+                </span>
                 <p class="text-3xl font-bold leading-tight tracking-tight text-balance">
                     {{ __('One home for every NAPPS member school.') }}
                 </p>
-                <p class="mt-4 text-ink-300">
+                <p class="mt-4 text-white/85">
                     {{ __('Dues, fees, records, claims and community, from your chapter to the national secretariat.') }}
                 </p>
             </div>
 
-            <p class="relative text-sm text-ink-300">{{ config('napps.full_name') }} · {{ config('napps.motto') }}</p>
+            <p class="relative text-sm text-white/85">{{ config('napps.full_name') }} · {{ config('napps.motto') }}</p>
         </aside>
     </div>
 
