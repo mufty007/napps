@@ -189,9 +189,11 @@ export function registerEvents(Alpine) {
         },
     }));
 
-    // Share an event: the phone's share sheet where there is one, else copy the link.
+    // Share a page: device share sheet where available, else copy the link.
+    // `panel` drives the floating share menu on article pages.
     Alpine.data('shareLink', ({ url, title }) => ({
         copied: false,
+        panel: false,
         async share() {
             if (navigator.share) {
                 try {

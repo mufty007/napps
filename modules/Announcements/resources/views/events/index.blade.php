@@ -9,143 +9,153 @@
     ], fn ($value) => $value !== null && $value !== '');
     $link = fn (array $changes = []) => route('events.index', array_filter([...$current, ...$changes], fn ($value) => $value !== null && $value !== ''));
 
-    $kinds = ['' => ['label' => __('All types'), 'href' => $link(['kind' => null])]];
-    foreach (\Modules\Announcements\Models\Event::kindLabels() as $key => $label) {
-        $kinds[$key] = ['label' => $label, 'href' => $link(['kind' => $key]), 'icon' => (new \Modules\Announcements\Models\Event(['kind' => $key]))->kindIcon()];
-    }
-
     $tabs = [
-        'upcoming' => ['label' => __('Upcoming'), 'href' => $link(['when' => null])],
-        'past' => ['label' => __('Past'), 'href' => $link(['when' => 'past'])],
+        'upcoming' => ['label' => __('Upcoming'), 'href' => $link(['when' => null, 'view' => null, 'month' => null])],
+        'past' => ['label' => __('Past'), 'href' => $link(['when' => 'past', 'view' => null, 'month' => null])],
     ];
     if (auth()->check()) {
-        $tabs['mine'] = ['label' => __('My events'), 'href' => $link(['when' => 'mine']), 'icon' => 'calendar-heart'];
+        $tabs['mine'] = ['label' => __('My events'), 'href' => $link(['when' => 'mine', 'view' => null, 'month' => null])];
     }
+
+    $countLabel = $view === 'calendar'
+        ? __('Calendar')
+        : ($events->total() === 0 ? __('No events') : trans_choice(':count event|:count events', $events->total()));
 @endphp
 <x-layouts.public :title="__('Events & webinars')">
-    <x-public.page-hero :kicker="__('Gather')" :title="__('Events & webinars')" :description="__('Meetings, trainings, webinars and AGMs from the national body, states and chapters.')" flush>
+    @if ($view === 'calendar')
+        <x-public.page-hero :kicker="__('Gather')" :title="__('Events & webinars')" :description="__('Meetings, trainings, webinars and AGMs from the national body, states and chapters.')">
             <x-slot:aside>
-                <x-ui.status-tabs variant="segmented" :label="__('View')" :active="$view" :tabs="[
-                    'grid' => ['label' => __('Cards'), 'href' => $link(['view' => null, 'month' => null]), 'icon' => 'layout-grid'],
+                <x-ui.status-tabs variant="segmented" :label="__('View')" :active="'calendar'" :tabs="[
+                    'grid' => ['label' => __('Browse'), 'href' => $link(['view' => null, 'month' => null]), 'icon' => 'layout-grid'],
                     'calendar' => ['label' => __('Calendar'), 'href' => $link(['view' => 'calendar', 'when' => null]), 'icon' => 'calendar-days'],
                 ]" />
             </x-slot:aside>
-
-            <form method="GET" action="{{ route('events.index') }}" data-auto-submit class="mt-8 flex flex-wrap gap-3" role="search">
-                @foreach (['view', 'when', 'kind', 'month'] as $keep)
-                    @isset($current[$keep]) <input type="hidden" name="{{ $keep }}" value="{{ $current[$keep] }}"> @endisset
-                @endforeach
-                <label class="relative block min-w-0 flex-1 basis-60">
-                    <span class="sr-only">{{ __('Search events') }}</span>
-                    <x-ui.icon name="search" size="size-4" class="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-placeholder" />
-                    <input type="search" name="q" value="{{ $filters['q'] }}" placeholder="{{ __('Search by title or venue') }}" class="field min-h-11 bg-white py-2.5 pl-10" autocomplete="off">
-                </label>
-                <label class="block min-w-0 flex-1 basis-44 sm:flex-none">
-                    <span class="sr-only">{{ __('State') }}</span>
-                    <select name="state" class="field min-h-11 bg-white py-2.5 sm:w-56">
-                        <option value="">{{ __('All of Nigeria') }}</option>
-                        @foreach ($states as $stateId => $stateName)
-                            <option value="{{ $stateId }}" @selected($filters['state'] === (int) $stateId)>{{ $stateName }}</option>
-                        @endforeach
-                    </select>
-                </label>
-                <x-ui.button type="submit" variant="secondary" icon="search" class="sm:hidden">{{ __('Search') }}</x-ui.button>
-            </form>
-
-            <div class="mt-4">
-                <x-ui.status-tabs variant="pills" :label="__('Event types')" :active="$filters['kind']" :tabs="$kinds" />
-            </div>
-
-            @if ($view === 'grid')
-                <div class="mt-6">
-                    <x-ui.status-tabs :label="__('When')" :active="$tab" :tabs="$tabs" />
-                </div>
-            @else
-                <div class="h-6"></div>
-            @endif
-    </x-public.page-hero>
-
-    <section class="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
-        @if ($view === 'calendar')
+        </x-public.page-hero>
+        <section class="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12">
             @include('announcements::events.partials.calendar')
-        @elseif ($events->isEmpty())
-            <div class="rounded-3xl border border-dashed border-line bg-white">
-                @if ($filtered)
-                    <x-ui.empty-state icon="search-x" :title="__('No events match')" :description="__('Try another type, state or search word.')" />
-                    <div class="-mt-4 pb-8 text-center"><x-ui.button :href="route('events.index', array_filter(['when' => $current['when'] ?? null]))" variant="secondary">{{ __('Clear filters') }}</x-ui.button></div>
-                @elseif ($tab === 'mine')
-                    <x-ui.empty-state icon="calendar-heart" :title="__('Nothing on your calendar yet')" :description="__('Events you RSVP to, attend or help run show up here.')" />
-                    <div class="-mt-4 pb-8 text-center"><x-ui.button :href="route('events.index')" icon-right="arrow-right">{{ __('Browse upcoming events') }}</x-ui.button></div>
-                @elseif ($tab === 'past')
-                    <x-ui.empty-state icon="history" :title="__('No past events yet')" :description="__('Finished events, with their minutes, are kept here.')" />
-                @else
-                    <x-ui.empty-state icon="calendar-days" :title="__('No upcoming events')" :description="__('When chapters, states and the national body schedule meetings or webinars, they will show here.')" />
-                    <div class="-mt-4 pb-8 text-center"><x-ui.button :href="$link(['when' => 'past'])" variant="secondary">{{ __('See past events') }}</x-ui.button></div>
-                @endif
-            </div>
-        @else
-            @if ($featured)
-                @php
-                    $fGoing = (int) ($featured->going_count ?? 0);
-                    $fLeft = $featured->spotsLeft($fGoing);
-                @endphp
-                <article class="group relative mb-10 grid overflow-hidden rounded-3xl border border-line bg-white transition hover:border-brand-200 hover:shadow-card focus-within:ring-2 focus-within:ring-brand-600 focus-within:ring-offset-2 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
-                    @include('announcements::events.partials.art', ['event' => $featured, 'class' => 'aspect-[16/9] lg:aspect-auto lg:min-h-80', 'eager' => true])
-                    <div class="flex flex-col p-6 sm:p-8">
-                        <p class="kicker flex items-center gap-2">
-                            @if ($featured->isLive())
-                                <span class="size-2 rounded-full bg-danger motion-safe:animate-pulse" aria-hidden="true"></span>{{ __('Happening now') }}
-                            @else
-                                {{ __('Up next') }}
-                            @endif
-                        </p>
-                        <div class="mt-4 flex items-start gap-4">
-                            @include('announcements::events.partials.date-tile', ['event' => $featured, 'size' => 'lg'])
-                            <div class="min-w-0">
-                                <h2 class="text-2xl font-bold leading-tight tracking-tight text-ink text-balance sm:text-3xl">
-                                    <a href="{{ route('events.show', $featured) }}" class="outline-none after:absolute after:inset-0">{{ $featured->title }}</a>
-                                </h2>
-                                <p class="mt-1.5 text-sm font-medium text-muted">{{ $featured->whenLabel() }}</p>
-                            </div>
-                        </div>
-                        @if ($featured->summary)
-                            <p class="mt-5 line-clamp-3 text-base leading-relaxed text-muted">{{ $featured->summary }}</p>
-                        @endif
-                        <div class="mt-5 flex flex-wrap gap-2">
-                            <x-ui.badge tone="brand"><x-ui.icon :name="$featured->kindIcon()" size="size-3.5" />{{ $featured->kindLabel() }}</x-ui.badge>
-                            <x-ui.badge><x-ui.icon :name="$featured->venue ? 'map-pin' : 'video'" size="size-3.5" />{{ Str::limit($featured->venue ?: __('Online'), 40) }}</x-ui.badge>
-                            <x-ui.badge><x-ui.icon name="landmark" size="size-3.5" />{{ $featured->organiserLabel() }}</x-ui.badge>
-                            @if ($featured->isMembersOnly())
-                                <x-ui.badge tone="ink"><x-ui.icon name="lock" size="size-3.5" />{{ __('Members only') }}</x-ui.badge>
-                            @endif
-                        </div>
-                        <div class="mt-auto flex flex-wrap items-center justify-between gap-3 pt-6">
-                            <p class="text-sm font-semibold text-muted">
-                                @if ($fLeft === 0)
-                                    <span class="text-gold">{{ __('Full · waitlist open') }}</span>
-                                @elseif ($fGoing > 0)
-                                    {{ trans_choice(':count member going|:count members going', $fGoing) }}@if ($fLeft !== null) · {{ trans_choice(':count place left|:count places left', $fLeft) }}@endif
-                                @else
-                                    {{ __('RSVPs are open') }}
-                                @endif
-                            </p>
-                            <span class="inline-flex min-h-11 items-center gap-2 rounded-xl bg-ink px-5 text-sm font-semibold text-white transition-colors group-hover:bg-brand-600" aria-hidden="true">
-                                {{ __('View event') }} <x-ui.icon name="arrow-right" size="size-4" class="transition-transform motion-safe:group-hover:translate-x-0.5" />
-                            </span>
+        </section>
+    @else
+        <x-public.browse
+            :kicker="__('Gather')"
+            :title="__('Events & webinars')"
+            :description="__('Meetings, trainings, webinars and AGMs from the national body, states and chapters.')"
+            :count="$filtered ? $countLabel.' · '.__('Filtered') : $countLabel"
+            storage-key="events"
+            :empty="$events->isEmpty()"
+        >
+            <x-slot:sidebar>
+                <form method="GET" action="{{ route('events.index') }}" data-auto-submit class="space-y-5" role="search">
+                    @isset($current['when']) <input type="hidden" name="when" value="{{ $current['when'] }}"> @endisset
+
+                    <div>
+                        <label for="events-q" class="mb-1.5 block text-xs font-semibold tracking-wide text-muted uppercase">{{ __('Search') }}</label>
+                        <div class="relative">
+                            <x-ui.icon name="search" size="size-4" class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-placeholder" />
+                            <input id="events-q" type="search" name="q" value="{{ $filters['q'] }}" placeholder="{{ __('Title or venue') }}" class="field min-h-11 bg-canvas py-2.5 pl-9 text-sm" autocomplete="off">
                         </div>
                     </div>
-                </article>
-            @endif
 
-            <h2 class="sr-only">{{ $tabs[$tab]['label'] }}</h2>
-            <div class="grid gap-x-5 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
-                @foreach ($events as $event)
-                    @continue($featured && $event->is($featured))
-                    @include('announcements::events.partials.card', ['event' => $event, 'answer' => $answers[$event->id] ?? null])
-                @endforeach
-            </div>
+                    <div>
+                        <label for="events-state" class="mb-1.5 block text-xs font-semibold tracking-wide text-muted uppercase">{{ __('State') }}</label>
+                        <select id="events-state" name="state" class="field min-h-11 bg-canvas py-2.5 text-sm">
+                            <option value="">{{ __('All of Nigeria') }}</option>
+                            @foreach ($states as $stateId => $stateName)
+                                <option value="{{ $stateId }}" @selected($filters['state'] === (int) $stateId)>{{ $stateName }}</option>
+                            @endforeach
+                        </select>
+                    </div>
 
-            <div class="mt-10">{{ $events->links() }}</div>
-        @endif
-    </section>
+                    <div>
+                        <p class="mb-2 text-xs font-semibold tracking-wide text-muted uppercase">{{ __('When') }}</p>
+                        <div class="space-y-1">
+                            @foreach ($tabs as $key => $tabLink)
+                                <a href="{{ $tabLink['href'] }}" @class(['flex min-h-10 items-center rounded-xl px-3 text-sm font-medium', 'bg-ink text-white' => $tab === $key, 'text-ink hover:bg-chip' => $tab !== $key])>{{ $tabLink['label'] }}</a>
+                            @endforeach
+                        </div>
+                    </div>
+
+                    <div>
+                        <p class="mb-2 text-xs font-semibold tracking-wide text-muted uppercase">{{ __('Type') }}</p>
+                        <div class="space-y-1">
+                            <a href="{{ $link(['kind' => null]) }}" @class(['flex min-h-10 items-center rounded-xl px-3 text-sm font-medium', 'bg-ink text-white' => $filters['kind'] === '', 'text-ink hover:bg-chip' => $filters['kind'] !== ''])>{{ __('All types') }}</a>
+                            @foreach (\Modules\Announcements\Models\Event::kindLabels() as $key => $label)
+                                <a href="{{ $link(['kind' => $key]) }}" @class(['flex min-h-10 items-center gap-2 rounded-xl px-3 text-sm font-medium', 'bg-ink text-white' => $filters['kind'] === $key, 'text-ink hover:bg-chip' => $filters['kind'] !== $key])>
+                                    <x-ui.icon :name="(new \Modules\Announcements\Models\Event(['kind' => $key]))->kindIcon()" size="size-4" class="opacity-70" />
+                                    {{ $label }}
+                                </a>
+                            @endforeach
+                        </div>
+                        @if ($filters['kind']) <input type="hidden" name="kind" value="{{ $filters['kind'] }}"> @endif
+                    </div>
+
+                    <a href="{{ $link(['view' => 'calendar', 'when' => null]) }}" class="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-line px-3 text-sm font-semibold text-ink hover:bg-chip">
+                        <x-ui.icon name="calendar-days" size="size-4" />{{ __('Calendar view') }}
+                    </a>
+
+                    @if ($filtered)
+                        <a href="{{ route('events.index', array_filter(['when' => $current['when'] ?? null])) }}" class="inline-flex min-h-10 items-center text-sm font-semibold text-brand-700 hover:text-ink">{{ __('Clear filters') }}</a>
+                    @endif
+                </form>
+            </x-slot:sidebar>
+
+            <x-slot:grid>
+                @if ($events->isEmpty())
+                    <div class="rounded-3xl border border-dashed border-line bg-white">
+                        @if ($filtered)
+                            <x-ui.empty-state icon="search-x" :title="__('No events match')" :description="__('Try another type, state or search word.')" />
+                        @elseif ($tab === 'mine')
+                            <x-ui.empty-state icon="calendar-heart" :title="__('Nothing on your calendar yet')" :description="__('Events you RSVP to, attend or help run show up here.')" />
+                        @elseif ($tab === 'past')
+                            <x-ui.empty-state icon="history" :title="__('No past events yet')" :description="__('Finished events, with their minutes, are kept here.')" />
+                        @else
+                            <x-ui.empty-state icon="calendar-days" :title="__('No upcoming events')" :description="__('When chapters, states and the national body schedule meetings or webinars, they will show here.')" />
+                        @endif
+                    </div>
+                @else
+                    <div class="grid gap-x-5 gap-y-6 sm:grid-cols-2 xl:grid-cols-3">
+                        @foreach ($events as $event)
+                            @include('announcements::events.partials.card', ['event' => $event, 'answer' => $answers[$event->id] ?? null])
+                        @endforeach
+                    </div>
+                @endif
+            </x-slot:grid>
+
+            <x-slot:table>
+                @if ($events->isEmpty())
+                    <div class="rounded-3xl border border-dashed border-line bg-white">
+                        <x-ui.empty-state icon="calendar-days" :title="__('No events to list')" :description="__('Nothing matches the current filters.')" />
+                    </div>
+                @else
+                    <x-ui.table>
+                        <x-slot:head>
+                            <th>{{ __('Event') }}</th>
+                            <th>{{ __('When') }}</th>
+                            <th class="hidden md:table-cell">{{ __('Where') }}</th>
+                            <th class="hidden sm:table-cell">{{ __('Type') }}</th>
+                            <th class="hidden lg:table-cell">{{ __('Organiser') }}</th>
+                        </x-slot:head>
+                        @foreach ($events as $event)
+                            <tr class="cursor-pointer" onclick="window.location='{{ route('events.show', $event) }}'">
+                                <td>
+                                    <a href="{{ route('events.show', $event) }}" class="font-semibold text-ink hover:text-brand-700">{{ $event->title }}</a>
+                                </td>
+                                <td class="whitespace-nowrap text-muted">
+                                    <time datetime="{{ $event->starts_at->toIso8601String() }}">{{ $event->localStart()->format('j M · g:ia') }}</time>
+                                </td>
+                                <td class="hidden max-w-[12rem] truncate md:table-cell text-muted">{{ $event->venue ?: ($event->isOnline() ? __('Online') : '—') }}</td>
+                                <td class="hidden sm:table-cell text-muted">{{ $event->kindLabel() }}</td>
+                                <td class="hidden max-w-[12rem] truncate lg:table-cell text-muted">{{ $event->organiserLabel() }}</td>
+                            </tr>
+                        @endforeach
+                    </x-ui.table>
+                @endif
+            </x-slot:table>
+
+            <x-slot:after>
+                @if ($events->hasPages())
+                    {{ $events->links() }}
+                @endif
+            </x-slot:after>
+        </x-public.browse>
+    @endif
 </x-layouts.public>

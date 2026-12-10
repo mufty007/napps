@@ -18,7 +18,7 @@ use Modules\Announcements\Models\JobListing;
  */
 class JobBoardController extends Controller
 {
-    private const PER_PAGE = 12;
+    private const PER_PAGE = 15;
 
     public function index(Request $request): View
     {

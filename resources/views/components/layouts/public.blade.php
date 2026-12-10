@@ -39,7 +39,7 @@
 
     {{-- Contact bar, as on napps.com.ng: scrolls away, the header below stays. --}}
     <div class="hidden bg-forest text-sm text-white sm:block">
-        <div class="mx-auto flex h-11 max-w-6xl items-center justify-between gap-6 px-4 sm:px-6">
+        <div class="mx-auto flex h-10 max-w-7xl items-center justify-between gap-6 px-4 sm:px-6">
             <div class="flex min-w-0 items-center gap-5">
                 <a href="{{ $tel }}" class="inline-flex min-h-11 items-center gap-2 text-white/85 hover:text-white"><x-ui.icon name="phone" size="size-4" class="text-accent-300" />{{ $contact['phone'] }}</a>
                 <a href="mailto:{{ $contact['email'] }}" class="hidden min-h-11 items-center gap-2 truncate text-white/85 hover:text-white md:inline-flex"><x-ui.icon name="mail" size="size-4" class="text-accent-300" />{{ $contact['email'] }}</a>
@@ -56,15 +56,15 @@
         </div>
     </div>
 
-    <header id="public-header" data-nav-region class="sticky top-0 z-30 border-b border-line bg-white/95 backdrop-blur-md">
-        <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:h-[72px]">
+    <header id="public-header" data-nav-region class="sticky top-0 z-30 border-b border-line/80 bg-white/90 shadow-[0_1px_0_rgb(16_24_40_/_0.03)] backdrop-blur-xl">
+        <div class="mx-auto flex h-[4.25rem] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
             <a href="{{ route('home') }}" class="shrink-0 rounded-xl" aria-label="{{ __('Home') }}"><x-brand tagline /></a>
 
-            <nav class="hidden h-full items-stretch gap-1 lg:flex" aria-label="{{ __('Main') }}">
+            <nav class="hidden h-full items-stretch gap-0.5 lg:flex" aria-label="{{ __('Main') }}">
                 @foreach ($links as [$route, $patterns, $label])
                     @php $active = request()->routeIs(...$patterns); @endphp
                     <a href="{{ route($route) }}" @class([
-                        'relative flex items-center px-3 text-[0.95rem] font-medium transition-colors after:absolute after:inset-x-3 after:bottom-0 after:h-[3px] after:rounded-t-full after:transition-colors xl:px-3.5',
+                        'relative flex items-center px-3 text-sm font-semibold tracking-tight transition-colors after:absolute after:inset-x-3 after:bottom-0 after:h-[2.5px] after:rounded-full after:transition-colors xl:px-3.5',
                         'text-ink after:bg-accent-400' => $active,
                         'text-muted after:bg-transparent hover:text-ink hover:after:bg-line' => ! $active,
                     ]) @if ($active) aria-current="page" @endif>{{ $label }}</a>
@@ -88,7 +88,7 @@
         </div>
 
         <div id="mobile-nav" x-cloak x-show="menu" x-transition.opacity.duration.150ms class="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-line bg-white lg:hidden" x-on:keydown.escape.window="menu = false">
-            <nav class="mx-auto grid max-w-6xl grid-cols-2 gap-2 px-4 py-4 sm:px-6" aria-label="{{ __('Mobile') }}">
+            <nav class="mx-auto grid max-w-7xl grid-cols-2 gap-2 px-4 py-4 sm:px-6" aria-label="{{ __('Mobile') }}">
                 @foreach ([...array_map(fn ($l) => [$l[0], $l[1], $l[3], $l[4]], $links), ...$moreLinks] as [$route, $patterns, $longLabel, $icon])
                     <a href="{{ route($route) }}" @class([
                         'flex min-h-14 items-center gap-3 rounded-2xl border px-3 text-sm font-semibold',
@@ -113,7 +113,7 @@
     </main>
 
     <footer class="mt-16 bg-forest text-white">
-        <div class="mx-auto grid max-w-6xl gap-12 px-4 py-14 sm:px-6 sm:py-16 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,2fr)]">
+        <div class="mx-auto grid max-w-7xl gap-12 px-4 py-14 sm:px-6 sm:py-16 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,2fr)]">
             <div>
                 <x-brand inverse tagline />
                 <p class="mt-5 max-w-sm text-sm leading-relaxed text-white/75">

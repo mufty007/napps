@@ -5,6 +5,7 @@ import { registerCommunity } from './community';
 import { registerConfirm } from './confirm';
 import { connectEcho } from './echo';
 import { registerEditor } from './editor';
+import { registerBrowse } from './browse';
 import { registerEvents } from './events';
 import { registerMotion } from './motion';
 import { registerNavigate } from './navigate';
@@ -21,6 +22,7 @@ registerAjax(Alpine);
 registerCommunity(Alpine);
 registerConfirm(Alpine);
 registerTabs(Alpine);
+registerBrowse(Alpine);
 registerEvents(Alpine);
 registerEditor(Alpine);
 

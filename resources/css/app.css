@@ -11,10 +11,10 @@
  * seal and napps.com.ng: logo green #00923F, seal yellow #FFDA00, logo amber
  * #F9B233, pale seal yellow #F9EC7A, pine #1A4137, deep green #145533,
  * heading green-black #051B05, mint #99DABD, light green #F0F7F3 and body
- * grey #595B62. Type is Jost, as on napps.com.ng. Solid colours only.
+ * grey #595B62. Type is Outfit (Google Fonts) across the product. Solid colours only.
  */
 @theme {
-    --font-sans: 'Jost', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    --font-sans: 'Outfit', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 
     /*

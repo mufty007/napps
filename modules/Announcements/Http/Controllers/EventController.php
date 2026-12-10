@@ -25,7 +25,7 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
  */
 class EventController extends Controller
 {
-    private const PER_PAGE = 12;
+    private const PER_PAGE = 15;
 
     public function __construct(private readonly EventAttendance $attendance) {}
 

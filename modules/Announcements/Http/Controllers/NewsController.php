@@ -20,7 +20,7 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
  */
 class NewsController extends Controller
 {
-    private const PER_PAGE = 12;
+    private const PER_PAGE = 15;
 
     public function __construct(private readonly ActiveContext $context) {}
 

@@ -7,7 +7,7 @@
     on the band's bottom edge.
 --}}
 <section {{ $attributes->class('border-b border-brand-100 bg-brand-50') }}>
-    <div @class(['mx-auto max-w-6xl px-4 pt-10 sm:px-6 sm:pt-14', 'pb-8 sm:pb-10' => ! $flush])>
+    <div @class(['mx-auto max-w-7xl px-4 pt-8 sm:px-6 sm:pt-10', 'pb-7 sm:pb-9' => ! $flush])>
         <div class="flex flex-wrap items-end justify-between gap-6">
             <div data-enter class="max-w-2xl">
                 @if ($kicker)

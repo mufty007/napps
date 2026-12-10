@@ -5,84 +5,112 @@
         ...$changes,
     ], fn ($value) => $value !== null && $value !== ''));
 
-    $categories = ['' => ['label' => __('All'), 'href' => $link(['category' => null])]];
-    foreach (\Modules\Announcements\Models\NewsPost::categoryLabels() as $key => $label) {
-        $categories[$key] = ['label' => $label, 'href' => $link(['category' => $key])];
-    }
+    $countLabel = $posts->total() === 0
+        ? __('No posts')
+        : trans_choice(':count update|:count updates', $posts->total());
 @endphp
 <x-layouts.public :title="__('News & updates')" :description="__('Circulars, notices and association news from NAPPS national, states and chapters.')">
-    <x-public.page-hero :kicker="__('From NAPPS')" :title="__('News & updates')" :description="__('Circulars, notices and association news for member schools and the public.')">
-        <x-slot:aside>
-            <form method="GET" action="{{ route('news.index') }}" data-auto-submit class="w-full sm:w-80" role="search">
-                @if ($filters['category']) <input type="hidden" name="category" value="{{ $filters['category'] }}"> @endif
-                <label class="relative block">
-                    <span class="sr-only">{{ __('Search news') }}</span>
-                    <x-ui.icon name="search" size="size-4" class="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-placeholder" />
-                    <input type="search" name="q" value="{{ $filters['q'] }}" placeholder="{{ __('Search news and circulars') }}" class="field min-h-11 bg-white py-2.5 pl-10" autocomplete="off">
-                </label>
-            </form>
-        </x-slot:aside>
-
-        <div class="mt-8">
-            <x-ui.status-tabs variant="pills" :label="__('Categories')" :active="$filters['category']" :tabs="$categories" />
-        </div>
-    </x-public.page-hero>
-
-    <section class="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
-        @if ($posts->isEmpty())
-            <div class="rounded-3xl border border-dashed border-line bg-white">
-                @if ($filtered)
-                    <x-ui.empty-state icon="search-x" :title="__('Nothing matches')" :description="__('Try another category or search word.')" />
-                    <div class="-mt-4 pb-8 text-center"><x-ui.button :href="route('news.index')" variant="secondary">{{ __('Clear filters') }}</x-ui.button></div>
-                @else
-                    <x-ui.empty-state icon="newspaper" :title="__('No posts yet')" :description="__('Check back soon for news from national, state and chapter leadership.')" />
-                @endif
-            </div>
-        @else
-            @if ($lead)
-                <article class="group relative mb-10 grid overflow-hidden rounded-3xl border border-line bg-white transition hover:border-brand-200 hover:shadow-card focus-within:ring-2 focus-within:ring-brand-600 focus-within:ring-offset-2 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-                    @include('announcements::news.partials.art', ['post' => $lead, 'class' => 'aspect-[16/9] lg:aspect-auto lg:min-h-96', 'eager' => true])
-                    <div class="flex flex-col p-6 sm:p-8 lg:p-10">
-                        <div class="flex flex-wrap items-center gap-2">
-                            <x-ui.badge tone="brand"><x-ui.icon :name="$lead->categoryIcon()" size="size-3.5" />{{ $lead->categoryLabel() }}</x-ui.badge>
-                            @if ($lead->pinned)
-                                <x-ui.badge tone="warning"><x-ui.icon name="pin" size="size-3.5" />{{ __('Pinned') }}</x-ui.badge>
-                            @else
-                                <x-ui.badge>{{ __('Latest') }}</x-ui.badge>
-                            @endif
-                            @if ($lead->isMembersOnly())
-                                <x-ui.badge tone="ink"><x-ui.icon name="lock" size="size-3.5" />{{ __('Members only') }}</x-ui.badge>
-                            @endif
-                        </div>
-                        <h2 class="mt-5 text-2xl font-bold leading-tight tracking-tight text-ink text-balance sm:text-[34px]">
-                            <a href="{{ route('news.show', $lead) }}" class="outline-none after:absolute after:inset-0">{{ $lead->title }}</a>
-                        </h2>
-                        <p class="mt-4 line-clamp-4 text-base leading-relaxed text-muted sm:text-lg">{{ $lead->summary(260) }}</p>
-                        <div class="mt-auto flex flex-wrap items-center justify-between gap-4 pt-8">
-                            <div class="flex min-w-0 items-center gap-3">
-                                <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-700" aria-hidden="true"><x-ui.icon name="landmark" size="size-5" /></span>
-                                <div class="min-w-0 text-sm">
-                                    <p class="truncate font-semibold text-ink">{{ $lead->organiserLabel() }}</p>
-                                    <p class="text-muted"><time datetime="{{ $lead->published_at?->toDateString() }}">{{ $lead->published_at?->timezone(config('app.timezone'))->translatedFormat('j F Y') }}</time> · {{ trans_choice(':count min read|:count min read', $lead->readingMinutes()) }}</p>
-                                </div>
-                            </div>
-                            <span class="inline-flex min-h-11 items-center gap-2 rounded-xl bg-ink px-5 text-sm font-semibold text-white transition-colors group-hover:bg-brand-600" aria-hidden="true">
-                                {{ __('Read the story') }} <x-ui.icon name="arrow-right" size="size-4" class="transition-transform motion-safe:group-hover:translate-x-0.5" />
-                            </span>
-                        </div>
+    <x-public.browse
+        :kicker="__('From NAPPS')"
+        :title="__('News & updates')"
+        :description="__('Circulars, notices and association news for member schools and the public.')"
+        :count="$filtered ? $countLabel.' · '.__('Filtered') : $countLabel"
+        storage-key="news"
+        :empty="$posts->isEmpty()"
+    >
+        <x-slot:sidebar>
+            <form method="GET" action="{{ route('news.index') }}" data-auto-submit class="space-y-5" role="search">
+                <div>
+                    <label for="news-q" class="mb-1.5 block text-xs font-semibold tracking-wide text-muted uppercase">{{ __('Search') }}</label>
+                    <div class="relative">
+                        <x-ui.icon name="search" size="size-4" class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-placeholder" />
+                        <input id="news-q" type="search" name="q" value="{{ $filters['q'] }}" placeholder="{{ __('Search news') }}" class="field min-h-11 bg-canvas py-2.5 pl-9 text-sm" autocomplete="off">
                     </div>
-                </article>
+                </div>
+
+                <div>
+                    <p class="mb-2 text-xs font-semibold tracking-wide text-muted uppercase">{{ __('Category') }}</p>
+                    <div class="space-y-1" role="list">
+                        <a href="{{ $link(['category' => null]) }}" @class([
+                            'flex min-h-10 items-center rounded-xl px-3 text-sm font-medium transition-colors',
+                            'bg-ink text-white' => $filters['category'] === '',
+                            'text-ink hover:bg-chip' => $filters['category'] !== '',
+                        ])>{{ __('All') }}</a>
+                        @foreach (\Modules\Announcements\Models\NewsPost::categoryLabels() as $key => $label)
+                            <a href="{{ $link(['category' => $key]) }}" @class([
+                                'flex min-h-10 items-center gap-2 rounded-xl px-3 text-sm font-medium transition-colors',
+                                'bg-ink text-white' => $filters['category'] === $key,
+                                'text-ink hover:bg-chip' => $filters['category'] !== $key,
+                            ])>
+                                <x-ui.icon :name="(new \Modules\Announcements\Models\NewsPost(['category' => $key]))->categoryIcon()" size="size-4" class="opacity-70" />
+                                {{ $label }}
+                            </a>
+                        @endforeach
+                    </div>
+                </div>
+
+                @if ($filters['category'] || $filters['q'])
+                    <input type="hidden" name="category" value="{{ $filters['category'] }}">
+                    <a href="{{ route('news.index') }}" class="inline-flex min-h-10 items-center text-sm font-semibold text-brand-700 hover:text-ink">{{ __('Clear filters') }}</a>
+                @endif
+            </form>
+        </x-slot:sidebar>
+
+        <x-slot:grid>
+            @if ($posts->isEmpty())
+                <div class="rounded-3xl border border-dashed border-line bg-white">
+                    @if ($filtered)
+                        <x-ui.empty-state icon="search-x" :title="__('Nothing matches')" :description="__('Try another category or search word.')" />
+                        <div class="-mt-4 pb-8 text-center"><x-ui.button :href="route('news.index')" variant="secondary">{{ __('Clear filters') }}</x-ui.button></div>
+                    @else
+                        <x-ui.empty-state icon="newspaper" :title="__('No posts yet')" :description="__('Check back soon for news from national, state and chapter leadership.')" />
+                    @endif
+                </div>
+            @else
+                <div class="grid gap-x-5 gap-y-6 sm:grid-cols-2 xl:grid-cols-3">
+                    @foreach ($posts as $post)
+                        @include('announcements::news.partials.card', ['post' => $post])
+                    @endforeach
+                </div>
             @endif
+        </x-slot:grid>
 
-            <h2 class="sr-only">{{ __('More posts') }}</h2>
-            <div class="grid gap-x-5 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
-                @foreach ($posts as $post)
-                    @continue($lead && $post->is($lead))
-                    @include('announcements::news.partials.card', ['post' => $post])
-                @endforeach
-            </div>
+        <x-slot:table>
+            @if ($posts->isEmpty())
+                <div class="rounded-3xl border border-dashed border-line bg-white">
+                    <x-ui.empty-state icon="newspaper" :title="__('No posts to list')" :description="__('Nothing matches the current filters.')" />
+                </div>
+            @else
+                <x-ui.table>
+                    <x-slot:head>
+                        <th>{{ __('Title') }}</th>
+                        <th class="hidden sm:table-cell">{{ __('Category') }}</th>
+                        <th class="hidden md:table-cell">{{ __('From') }}</th>
+                        <th>{{ __('Published') }}</th>
+                    </x-slot:head>
+                    @foreach ($posts as $post)
+                        <tr class="cursor-pointer" onclick="window.location='{{ route('news.show', $post) }}'">
+                            <td>
+                                <a href="{{ route('news.show', $post) }}" class="font-semibold text-ink hover:text-brand-700">{{ $post->title }}</a>
+                                @if ($post->isMembersOnly())
+                                    <span class="mt-1 flex items-center gap-1 text-xs text-muted"><x-ui.icon name="lock" size="size-3" />{{ __('Members') }}</span>
+                                @endif
+                            </td>
+                            <td class="hidden sm:table-cell text-muted">{{ $post->categoryLabel() }}</td>
+                            <td class="hidden max-w-[12rem] truncate md:table-cell text-muted">{{ $post->organiserLabel() }}</td>
+                            <td class="whitespace-nowrap text-muted">
+                                <time datetime="{{ $post->published_at?->toDateString() }}">{{ $post->published_at?->timezone(config('app.timezone'))->translatedFormat('j M Y') }}</time>
+                            </td>
+                        </tr>
+                    @endforeach
+                </x-ui.table>
+            @endif
+        </x-slot:table>
 
-            <div class="mt-10">{{ $posts->links() }}</div>
-        @endif
-    </section>
+        <x-slot:after>
+            @if ($posts->hasPages())
+                {{ $posts->links() }}
+            @endif
+        </x-slot:after>
+    </x-public.browse>
 </x-layouts.public>
