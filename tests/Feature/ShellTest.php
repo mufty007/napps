@@ -13,7 +13,10 @@ use Spatie\Permission\Models\Role as RoleModel;
 it('serves the public pages', function (string $uri, string $text) {
     $this->get($uri)->assertOk()->assertSee($text);
 })->with([
-    ['/', 'Collect your fees'],
+    ['/', 'National Development'],
+    ['/about', 'Our mission'],
+    ['/chapters', 'Explore NAPPS state chapters'],
+    ['/contact', 'National secretariat'],
     ['/login', 'Sign in'],
     ['/register', 'Create your school account'],
     ['/join', 'Join your state hub'],

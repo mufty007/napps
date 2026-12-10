@@ -23,20 +23,13 @@
     }
 @endphp
 <x-layouts.public :title="__('Events & webinars')">
-    <section class="border-b border-line bg-white">
-        <div class="mx-auto max-w-6xl px-4 pt-10 sm:px-6 sm:pt-14">
-            <div class="flex flex-wrap items-end justify-between gap-6">
-                <div data-enter class="max-w-2xl">
-                    <p class="kicker">{{ __('Gather') }}</p>
-                    <h1 class="mt-2 text-[34px] font-bold leading-[1.05] tracking-[-0.03em] text-ink text-balance sm:text-5xl">{{ __('Events & webinars') }}</h1>
-                    <p class="mt-3 text-base text-muted sm:text-lg">{{ __('Meetings, trainings, webinars and AGMs from the national body, states and chapters.') }}</p>
-                </div>
-
+    <x-public.page-hero :kicker="__('Gather')" :title="__('Events & webinars')" :description="__('Meetings, trainings, webinars and AGMs from the national body, states and chapters.')" flush>
+            <x-slot:aside>
                 <x-ui.status-tabs variant="segmented" :label="__('View')" :active="$view" :tabs="[
                     'grid' => ['label' => __('Cards'), 'href' => $link(['view' => null, 'month' => null]), 'icon' => 'layout-grid'],
                     'calendar' => ['label' => __('Calendar'), 'href' => $link(['view' => 'calendar', 'when' => null]), 'icon' => 'calendar-days'],
                 ]" />
-            </div>
+            </x-slot:aside>
 
             <form method="GET" action="{{ route('events.index') }}" data-auto-submit class="mt-8 flex flex-wrap gap-3" role="search">
                 @foreach (['view', 'when', 'kind', 'month'] as $keep)
@@ -45,11 +38,11 @@
                 <label class="relative block min-w-0 flex-1 basis-60">
                     <span class="sr-only">{{ __('Search events') }}</span>
                     <x-ui.icon name="search" size="size-4" class="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-placeholder" />
-                    <input type="search" name="q" value="{{ $filters['q'] }}" placeholder="{{ __('Search by title or venue') }}" class="field min-h-11 py-2.5 pl-10" autocomplete="off">
+                    <input type="search" name="q" value="{{ $filters['q'] }}" placeholder="{{ __('Search by title or venue') }}" class="field min-h-11 bg-white py-2.5 pl-10" autocomplete="off">
                 </label>
                 <label class="block min-w-0 flex-1 basis-44 sm:flex-none">
                     <span class="sr-only">{{ __('State') }}</span>
-                    <select name="state" class="field min-h-11 py-2.5 sm:w-56">
+                    <select name="state" class="field min-h-11 bg-white py-2.5 sm:w-56">
                         <option value="">{{ __('All of Nigeria') }}</option>
                         @foreach ($states as $stateId => $stateName)
                             <option value="{{ $stateId }}" @selected($filters['state'] === (int) $stateId)>{{ $stateName }}</option>
@@ -70,8 +63,7 @@
             @else
                 <div class="h-6"></div>
             @endif
-        </div>
-    </section>
+    </x-public.page-hero>
 
     <section class="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
         @if ($view === 'calendar')

@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="csrf-token" content="{{ csrf_token() }}">
-<meta name="theme-color" content="#008840">
+<meta name="theme-color" content="#145533">
 <meta name="application-name" content="{{ config('napps.name') }}">
 @if ($description)
     {{-- Link previews (WhatsApp, Facebook, X) for shared news and jobs. --}}

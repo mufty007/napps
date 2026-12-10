@@ -10,6 +10,7 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Payments\FakeCheckoutController;
 use App\Http\Controllers\Payments\PaymentCallbackController;
 use App\Http\Controllers\Payments\PaymentWebhookController;
+use App\Http\Controllers\PublicChaptersController;
 use App\Http\Controllers\PublicHomeController;
 use App\Http\Controllers\StartController;
 use Illuminate\Support\Facades\Route;
@@ -24,7 +25,9 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get('/', PublicHomeController::class)->name('home');
-Route::view('/join', 'public.join')->name('join');
+Route::view('/about', 'public.about')->name('about');
+Route::get('/chapters', PublicChaptersController::class)->name('chapters');
+Route::view('/contact', 'public.contact')->name('contact');
 Route::view('/join', 'public.join')->name('join');
 
 // Online payments (gateway-agnostic; modules start them via PaymentService).

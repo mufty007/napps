@@ -15,12 +15,21 @@
     ];
 @endphp
 <x-dynamic-component :component="$signedIn ? 'layouts.app' : 'layouts.public'" :title="__('Member benefits')">
-    <div @class(['mx-auto max-w-5xl px-4 py-12 sm:px-6 sm:py-16' => ! $signedIn])>
-        <x-ui.page-header
-            :eyebrow="__('NAPPS membership')"
+    @unless ($signedIn)
+        <x-public.page-hero
+            :kicker="__('NAPPS membership')"
             :title="__('What membership gives your school')"
             :description="__('Everything below is included with active NAPPS membership. Keep your dues up to date to keep full access, including your vote.')"
         />
+    @endunless
+    <div @class(['mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16' => ! $signedIn])>
+        @if ($signedIn)
+            <x-ui.page-header
+                :eyebrow="__('NAPPS membership')"
+                :title="__('What membership gives your school')"
+                :description="__('Everything below is included with active NAPPS membership. Keep your dues up to date to keep full access, including your vote.')"
+            />
+        @endif
 
         <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             @foreach ($benefits as $benefit)

@@ -16,13 +16,7 @@
     }
 @endphp
 <x-layouts.public :title="__('Job board')" :description="__('Teaching, leadership and support roles at NAPPS member schools across Nigeria. Apply online in minutes.')">
-    <section class="border-b border-line bg-white">
-        <div class="mx-auto max-w-6xl px-4 pt-10 pb-6 sm:px-6 sm:pt-14">
-            <div data-enter class="max-w-2xl">
-                <p class="kicker">{{ __('Careers in education') }}</p>
-                <h1 class="mt-2 text-[34px] font-bold leading-[1.05] tracking-[-0.03em] text-ink text-balance sm:text-5xl">{{ __('Find your next school') }}</h1>
-                <p class="mt-3 text-base text-muted sm:text-lg">{{ __('Teaching, leadership and support roles at NAPPS member schools. Apply online in minutes, no account needed.') }}</p>
-            </div>
+    <x-public.page-hero :kicker="__('Careers in education')" :title="__('Find your next school')" :description="__('Teaching, leadership and support roles at NAPPS member schools. Apply online in minutes, no account needed.')">
 
             <form method="GET" action="{{ route('jobs.index') }}" data-auto-submit role="search"
                 class="mt-8 grid gap-2 rounded-3xl border border-line bg-white p-2 shadow-card sm:grid-cols-[minmax(0,1fr)_14rem_auto]">
@@ -51,8 +45,7 @@
             <div class="mt-6">
                 <x-ui.status-tabs variant="pills" :label="__('Role types')" :active="$filters['category']" :tabs="$categories" />
             </div>
-        </div>
-    </section>
+    </x-public.page-hero>
 
     <section class="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
         <div class="mb-5 flex flex-wrap items-center justify-between gap-3">

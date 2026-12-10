@@ -11,30 +11,22 @@
     }
 @endphp
 <x-layouts.public :title="__('News & updates')" :description="__('Circulars, notices and association news from NAPPS national, states and chapters.')">
-    <section class="border-b border-line bg-white">
-        <div class="mx-auto max-w-6xl px-4 pt-10 pb-6 sm:px-6 sm:pt-14">
-            <div class="flex flex-wrap items-end justify-between gap-6">
-                <div data-enter class="max-w-2xl">
-                    <p class="kicker">{{ __('From NAPPS') }}</p>
-                    <h1 class="mt-2 text-[34px] font-bold leading-[1.05] tracking-[-0.03em] text-ink text-balance sm:text-5xl">{{ __('News & updates') }}</h1>
-                    <p class="mt-3 text-base text-muted sm:text-lg">{{ __('Circulars, notices and association news for member schools and the public.') }}</p>
-                </div>
+    <x-public.page-hero :kicker="__('From NAPPS')" :title="__('News & updates')" :description="__('Circulars, notices and association news for member schools and the public.')">
+        <x-slot:aside>
+            <form method="GET" action="{{ route('news.index') }}" data-auto-submit class="w-full sm:w-80" role="search">
+                @if ($filters['category']) <input type="hidden" name="category" value="{{ $filters['category'] }}"> @endif
+                <label class="relative block">
+                    <span class="sr-only">{{ __('Search news') }}</span>
+                    <x-ui.icon name="search" size="size-4" class="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-placeholder" />
+                    <input type="search" name="q" value="{{ $filters['q'] }}" placeholder="{{ __('Search news and circulars') }}" class="field min-h-11 bg-white py-2.5 pl-10" autocomplete="off">
+                </label>
+            </form>
+        </x-slot:aside>
 
-                <form method="GET" action="{{ route('news.index') }}" data-auto-submit class="w-full sm:w-80" role="search">
-                    @if ($filters['category']) <input type="hidden" name="category" value="{{ $filters['category'] }}"> @endif
-                    <label class="relative block">
-                        <span class="sr-only">{{ __('Search news') }}</span>
-                        <x-ui.icon name="search" size="size-4" class="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-placeholder" />
-                        <input type="search" name="q" value="{{ $filters['q'] }}" placeholder="{{ __('Search news and circulars') }}" class="field min-h-11 py-2.5 pl-10" autocomplete="off">
-                    </label>
-                </form>
-            </div>
-
-            <div class="mt-8">
-                <x-ui.status-tabs variant="pills" :label="__('Categories')" :active="$filters['category']" :tabs="$categories" />
-            </div>
+        <div class="mt-8">
+            <x-ui.status-tabs variant="pills" :label="__('Categories')" :active="$filters['category']" :tabs="$categories" />
         </div>
-    </section>
+    </x-public.page-hero>
 
     <section class="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
         @if ($posts->isEmpty())

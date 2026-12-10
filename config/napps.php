@@ -11,8 +11,43 @@ return [
     'name' => env('NAPPS_NAME', 'NAPPS'),
     'full_name' => env('NAPPS_FULL_NAME', 'National Association of Proprietors of Private Schools'),
     'motto' => env('NAPPS_MOTTO', 'Nurturing For National Development'),
+    'tagline' => env('NAPPS_TAGLINE', 'Supporting school owners. Promoting quality education across Nigeria.'),
     'support_whatsapp' => env('NAPPS_SUPPORT_WHATSAPP'),
     'dpo_email' => env('NAPPS_DPO_EMAIL'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Public site: secretariat, leadership and headline figures
+    |--------------------------------------------------------------------------
+    | From napps.com.ng. The figures describe the whole association, not just
+    | the schools registered on this platform (those are counted live).
+    */
+
+    'contact' => [
+        'address' => env('NAPPS_ADDRESS', 'NAPPS National Secretariat, No. 6 Amisi Musa Street, Jabi, Abuja, Nigeria'),
+        'phone' => env('NAPPS_PHONE', '+234 817 994 4444'),
+        'email' => env('NAPPS_EMAIL', 'info.nappsnational@gmail.com'),
+    ],
+
+    // Profile links; leave unset to hide the icon.
+    'social' => [
+        'facebook' => env('NAPPS_FACEBOOK_URL'),
+        'instagram' => env('NAPPS_INSTAGRAM_URL'),
+        'x' => env('NAPPS_X_URL'),
+        'youtube' => env('NAPPS_YOUTUBE_URL'),
+    ],
+
+    'president' => [
+        'name' => env('NAPPS_PRESIDENT_NAME', 'Hajia Samira Jibir, PhD, FNAE'),
+        'title' => env('NAPPS_PRESIDENT_TITLE', 'National President, NAPPS'),
+        'photo' => env('NAPPS_PRESIDENT_PHOTO', 'images/napps-president.jpg'),
+    ],
+
+    'figures' => [
+        'members' => env('NAPPS_FIGURE_MEMBERS', '20K+'),
+        'chapters' => env('NAPPS_FIGURE_CHAPTERS', '37'),
+        'years' => env('NAPPS_FIGURE_YEARS', '25+'),
+    ],
 
     /*
     |--------------------------------------------------------------------------

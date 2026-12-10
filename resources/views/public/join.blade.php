@@ -1,20 +1,15 @@
 <x-layouts.public :title="__('Join NAPPS')">
-    <section class="bg-brand-700 text-white">
-        <div class="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
-            <div class="flex flex-col gap-10 lg:flex-row lg:items-center lg:justify-between">
-                <div class="max-w-2xl" data-enter>
-                    <p class="kicker !text-accent-300">{{ __('School membership') }}</p>
-                    <h1 class="display-2 mt-4 text-white">{{ __('Join your state hub and chapter') }}</h1>
-                    <p class="mt-5 text-lg leading-relaxed text-white/85">
-                        {{ __('Private schools join NAPPS through the chapter that covers their state and LGA. Your chapter verifies the school, your state approves it, and you receive a digital membership certificate.') }}
-                    </p>
-                </div>
-                <span class="mx-auto shrink-0 rounded-[2rem] bg-white p-5 lg:mx-0">
-                    <img src="{{ asset('images/napps-seal.png') }}" alt="{{ config('napps.full_name') }}" class="h-32 w-auto lg:h-40" width="238" height="222" decoding="async">
-                </span>
-            </div>
-        </div>
-    </section>
+    <x-public.page-hero
+        :kicker="__('School membership')"
+        :title="__('Join your state hub and chapter')"
+        :description="__('Private schools join NAPPS through the chapter that covers their state and LGA. Your chapter verifies the school, your state approves it, and you receive a digital membership certificate.')"
+    >
+        <x-slot:aside>
+            <span class="hidden shrink-0 rounded-[2rem] bg-white p-4 ring-1 ring-brand-100 lg:block">
+                <img src="{{ asset('images/napps-seal.png') }}" alt="{{ config('napps.full_name') }}" class="h-32 w-auto" width="238" height="222" decoding="async">
+            </span>
+        </x-slot:aside>
+    </x-public.page-hero>
 
     <section class="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
         <h2 class="text-2xl font-bold tracking-tight text-ink">{{ __('How registration works') }}</h2>
