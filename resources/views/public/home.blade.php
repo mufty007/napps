@@ -66,35 +66,7 @@
                 <div class="relative" aria-hidden="true">
                     <div class="rounded-[2rem] bg-brand-700 px-3 pt-16 pb-20 sm:px-12 sm:pt-20 sm:pb-24">
                         <div class="relative mx-auto max-w-[24rem]">
-                            <div class="-rotate-2 rounded-[1.75rem] bg-white p-4 text-ink shadow-panel sm:p-7">
-                                <div class="flex items-center gap-3">
-                                    <img src="{{ asset('images/napps-icon.png') }}" alt="" class="size-12 shrink-0 rounded-full ring-1 ring-line" width="48" height="48" decoding="async">
-                                    <div class="min-w-0">
-                                        <p class="text-[11px] font-semibold tracking-kicker text-brand-600 uppercase">{{ __('Membership ID') }}</p>
-                                        <p class="truncate font-bold">{{ __('NAPPS Nigeria') }}</p>
-                                    </div>
-                                    <span class="ml-auto inline-flex items-center gap-1 rounded-full bg-naija-50 px-2.5 py-1 text-xs font-semibold text-naija-700"><x-ui.icon name="badge-check" size="size-3.5" />{{ __('Active') }}</span>
-                                </div>
-                                <div class="mt-6 rounded-2xl bg-brand-50 p-4">
-                                    <p class="text-xs text-muted">{{ __('Member school') }}</p>
-                                    <p class="mt-0.5 text-lg leading-snug font-bold">{{ __('Al-Ihsan Model Academy') }}</p>
-                                    <p class="text-sm text-muted">{{ __('Kano Municipal Chapter · Kano') }}</p>
-                                </div>
-                                <dl class="mt-4 grid grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] gap-3 text-sm">
-                                    <div class="rounded-2xl border border-line p-3">
-                                        <dt class="text-xs text-muted">{{ __('Membership no.') }}</dt>
-                                        <dd class="mt-0.5 font-semibold whitespace-nowrap text-brand-700 tabular">NAPPS-KN-00012</dd>
-                                    </div>
-                                    <div class="rounded-2xl border border-line p-3">
-                                        <dt class="text-xs text-muted">{{ __('Dues') }}</dt>
-                                        <dd class="mt-0.5 font-semibold">{{ __(':year paid', ['year' => now()->year]) }}</dd>
-                                    </div>
-                                </dl>
-                                <div class="mt-5 flex items-center justify-between gap-4 border-t border-dashed border-line pt-4">
-                                    <p class="text-xs leading-relaxed text-muted">{{ __('Parents scan the code to check the school on the live register.') }}</p>
-                                    <x-ui.icon name="qr-code" size="size-14" class="text-ink" stroke-width="1.5" />
-                                </div>
-                            </div>
+                            @include('public.partials.member-card', ['class' => '-rotate-2'])
 
                             <div class="absolute -top-11 right-2 rounded-2xl bg-accent-400 px-4 py-3 text-ink shadow-float sm:-right-6">
                                 <p class="text-2xl leading-none font-bold tracking-tight">{{ $figures['members'] }}</p>
@@ -305,7 +277,7 @@
                     <ul class="mt-6 grid grid-cols-2 gap-x-4 border-t border-white/15 pt-4 sm:grid-cols-3">
                         @foreach ($states as $state)
                             <li x-show="zone === 'all' || zone === @js($state['zone'])">
-                                <a href="{{ route('chapters') }}#state-{{ strtolower($state['code']) }}" class="group flex min-h-11 items-center gap-3 rounded-xl py-1.5 pr-2 text-sm font-medium text-white/90 hover:text-white">
+                                <a href="{{ route('chapters', array_filter(['zone' => $state['zone']])) }}#state-{{ strtolower($state['code']) }}" class="group flex min-h-11 items-center gap-3 rounded-xl py-1.5 pr-2 text-sm font-medium text-white/90 hover:text-white">
                                     <span class="flex h-7 min-w-9 items-center justify-center rounded-lg bg-white/10 px-1.5 text-[11px] font-bold text-accent-300 transition-colors group-hover:bg-accent-400 group-hover:text-ink">{{ $state['code'] }}</span>
                                     <span class="truncate">{{ $state['name'] }}</span>
                                 </a>

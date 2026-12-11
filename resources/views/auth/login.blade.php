@@ -28,8 +28,22 @@
         </x-ui.tab-panel>
     </x-ui.tabs>
 
-    <p class="mt-8 text-center text-sm text-muted">
-        {{ __('New to the platform?') }}
-        <a href="{{ route('register') }}" class="font-semibold text-brand-700 hover:text-ink">{{ __('Create an account') }}</a>
-    </p>
+    <div class="mt-8 border-t border-line pt-6">
+        <p class="text-sm font-semibold text-ink">{{ __('New to the platform?') }}</p>
+        <ul class="mt-3 space-y-2 text-sm">
+            <li>
+                <a href="{{ route('register') }}" class="group flex min-h-11 items-center justify-between gap-3 rounded-xl border border-line px-4 font-semibold text-ink transition-colors hover:border-brand-200 hover:bg-brand-50">
+                    <span class="flex items-center gap-2.5"><x-ui.icon name="school" size="size-4" class="text-brand-700" />{{ __('Create a school account') }}</span>
+                    <x-ui.icon name="arrow-right" size="size-4" class="text-muted transition-transform motion-safe:group-hover:translate-x-0.5" />
+                </a>
+            </li>
+            <li>
+                <a href="{{ route('join') }}" class="group flex min-h-11 items-center justify-between gap-3 rounded-xl border border-line px-4 font-semibold text-ink transition-colors hover:border-brand-200 hover:bg-brand-50">
+                    <span class="flex items-center gap-2.5"><x-ui.icon name="route" size="size-4" class="text-brand-700" />{{ __('How joining NAPPS works') }}</span>
+                    <x-ui.icon name="arrow-right" size="size-4" class="text-muted transition-transform motion-safe:group-hover:translate-x-0.5" />
+                </a>
+            </li>
+        </ul>
+        <p class="mt-4 text-sm leading-relaxed text-muted">{{ __('Parents: your chapter adds your phone number. Then sign in here with a code.') }}</p>
+    </div>
 </x-layouts.auth>

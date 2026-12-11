@@ -42,43 +42,16 @@ export function registerBrowse(Alpine) {
         },
     }));
 
-    // Chapters directory. The states are rendered by Blade (so #state-kn links
-    // and no-JS visitors work); this only hides the ones a filter rules out.
-    // `states` is [{ zone, search }] in the same order as the rendered list.
-    Alpine.data('chaptersBrowse', ({ states = [] } = {}) => ({
+    // Chapters directory: a link to one state (#state-kn) lands in the list
+    // view, which carries the ids, even when the visitor last chose the table.
+    Alpine.data('chaptersBrowse', () => ({
         ...browseState('chapters'),
-        q: '',
-        zone: 'all',
-        states,
         init() {
             this.initBrowse();
-            // A link to one state (#state-kn) lands in the list view, which carries the ids.
             if (window.location.hash.startsWith('#state-') && this.view !== 'grid') {
                 this.view = 'grid';
                 this.$nextTick(() => document.getElementById(window.location.hash.slice(1))?.scrollIntoView());
             }
-        },
-        match(index) {
-            const state = this.states[index];
-            if (! state) {
-                return true;
-            }
-            const needle = this.q.trim().toLowerCase();
-
-            return (this.zone === 'all' || state.zone === this.zone) && (! needle || state.search.includes(needle));
-        },
-        get shown() {
-            return this.states.filter((_, index) => this.match(index)).length;
-        },
-        get filtering() {
-            return this.q.trim() !== '' || this.zone !== 'all';
-        },
-        setZone(value) {
-            this.zone = value;
-        },
-        clear() {
-            this.q = '';
-            this.zone = 'all';
         },
     }));
 }

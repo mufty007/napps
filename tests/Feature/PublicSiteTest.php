@@ -54,3 +54,39 @@ it('groups the chapters page by zone', function () {
         ->assertSee('South West')
         ->assertSee('id="state-la"', false);
 });
+
+it('pages the chapters directory and filters it by zone and search', function () {
+    foreach (OrgSeeder::STATES as $code => [$name]) {
+        State::factory()->create(['name' => $name, 'code' => $code]);
+    }
+
+    $this->get(route('chapters'))
+        ->assertOk()
+        ->assertSee('Page navigation', false)
+        ->assertSee(route('chapters', ['page' => 2]), false)
+        ->assertSee('id="state-ab"', false)
+        ->assertDontSee('id="state-za"', false);
+
+    $this->get(route('chapters', ['zone' => 'north-west']))
+        ->assertOk()
+        ->assertSee('id="state-kn"', false)
+        ->assertSee('id="state-za"', false)
+        ->assertDontSee('id="state-la"', false);
+
+    $this->get(route('chapters', ['q' => 'lagos']))
+        ->assertOk()
+        ->assertSee('id="state-la"', false)
+        ->assertDontSee('id="state-kn"', false);
+});
+
+it('links each state on the landing page to its zone, where it is on the first page', function () {
+    State::factory()->create(['name' => 'Kano', 'code' => 'KN']);
+
+    $this->get('/')->assertOk()->assertSee(route('chapters', ['zone' => 'north-west']).'#state-kn', false);
+});
+
+it('shows the pager even when every result fits on one page', function () {
+    State::factory()->create(['name' => 'Lagos', 'code' => 'LA']);
+
+    $this->get(route('chapters'))->assertOk()->assertSee('Page navigation', false)->assertSee('Showing');
+});

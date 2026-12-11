@@ -18,7 +18,7 @@ use Modules\Announcements\Models\JobListing;
  */
 class JobBoardController extends Controller
 {
-    private const PER_PAGE = 15;
+    private const PER_PAGE = 12;
 
     public function index(Request $request): View
     {
@@ -46,8 +46,30 @@ class JobBoardController extends Controller
             ->paginate(self::PER_PAGE)
             ->withQueryString();
 
+        // Open roles per facet for the filter column: each count applies every filter but its own.
+        $facet = fn (string $column, string $skip): array => JobListing::query()
+            ->open()
+            ->search($filters['q'])
+            ->when($filters['state'], fn (Builder $q, int $state) => $q->where('state_id', $state))
+            ->when($skip !== 'category' && $filters['category'] !== '', fn (Builder $q) => $q->where('category', $filters['category']))
+            ->when($skip !== 'type' && $filters['type'] !== '', fn (Builder $q) => $q->where('employment_type', $filters['type']))
+            ->selectRaw($column.' as facet, count(*) as aggregate')
+            ->groupBy($column)
+            ->pluck('aggregate', 'facet')
+            ->map(fn ($count) => (int) $count)
+            ->all();
+
+        $open = fn (): Builder => JobListing::query()->open();
+
         return view('announcements::jobs.index', [
             'jobs' => $jobs,
+            'categoryCounts' => $facet('category', 'category'),
+            'typeCounts' => $facet('employment_type', 'type'),
+            'figures' => [
+                [$open()->count(), __('Open roles')],
+                [$open()->whereNotNull('school_id')->distinct()->count('school_id'), __('Schools hiring')],
+                [$open()->whereNotNull('state_id')->distinct()->count('state_id'), __('States')],
+            ],
             'filters' => $filters,
             'filtered' => $filters['q'] !== '' || $filters['state'] !== null || $filters['category'] !== '' || $filters['type'] !== '',
             // Plain array: the cache only unserialises scalars and arrays.

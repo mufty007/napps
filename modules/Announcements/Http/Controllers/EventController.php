@@ -25,7 +25,7 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
  */
 class EventController extends Controller
 {
-    private const PER_PAGE = 15;
+    private const PER_PAGE = 12;
 
     public function __construct(private readonly EventAttendance $attendance) {}
 
@@ -52,6 +52,24 @@ class EventController extends Controller
             ->inState($filters['state'])
             ->search($filters['q']);
 
+        // Events per type for the filter column: every other filter applies, the type does not.
+        $kindCounts = Event::query()
+            ->published()
+            ->inState($filters['state'])
+            ->search($filters['q'])
+            ->when($view === 'grid', fn (Builder $q) => match ($tab) {
+                'past' => $q->past(),
+                'mine' => $q->whereIn('id', $this->myEventIds($request)),
+                default => $q->upcoming(),
+            })
+            ->selectRaw('kind, count(*) as aggregate')
+            ->groupBy('kind')
+            ->pluck('aggregate', 'kind')
+            ->map(fn ($count) => (int) $count)
+            ->all();
+
+        $upcoming = fn (): Builder => Event::query()->published()->upcoming();
+
         $shared = [
             'view' => $view,
             'tab' => $tab,
@@ -59,6 +77,12 @@ class EventController extends Controller
             'filtered' => $filters['kind'] !== '' || $filters['state'] !== null || $filters['q'] !== '',
             // Plain array: the cache only unserialises scalars and arrays (config cache.serializable_classes).
             'states' => Cache::remember('events.state-options', now()->addHour(), fn (): array => State::query()->orderBy('name')->pluck('name', 'id')->all()),
+            'kindCounts' => $kindCounts,
+            'figures' => [
+                [$upcoming()->count(), __('Upcoming events')],
+                [$upcoming()->whereNotNull('online_url')->where('online_url', '!=', '')->count(), __('Online or hybrid')],
+                [$upcoming()->whereNotNull('state_id')->distinct()->count('state_id'), __('States hosting')],
+            ],
         ];
 
         if ($view === 'calendar') {

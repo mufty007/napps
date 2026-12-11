@@ -20,7 +20,7 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
  */
 class NewsController extends Controller
 {
-    private const PER_PAGE = 15;
+    private const PER_PAGE = 12;
 
     public function __construct(private readonly ActiveContext $context) {}
 
@@ -45,13 +45,31 @@ class NewsController extends Controller
             ->paginate(self::PER_PAGE)
             ->withQueryString();
 
-        $lead = $filters['q'] === '' && $posts->onFirstPage() ? $posts->first() : null;
+        $filtered = $filters['category'] !== '' || $filters['q'] !== '';
+        // The newest post leads the first, unfiltered page (Mural "Featured post").
+        $lead = ! $filtered && $posts->onFirstPage() ? $posts->first() : null;
+
+        $visible = fn (): Builder => NewsPost::query()->published()->visibleTo($member);
 
         return view('announcements::news.index', [
             'posts' => $posts,
             'lead' => $lead,
             'filters' => $filters,
-            'filtered' => $filters['category'] !== '' || $filters['q'] !== '',
+            'filtered' => $filtered,
+            // Posts per category for the filter column (the search applies, the category does not).
+            'categoryCounts' => $visible()
+                ->search($filters['q'])
+                ->selectRaw('category, count(*) as aggregate')
+                ->groupBy('category')
+                ->pluck('aggregate', 'category')
+                ->map(fn ($count) => (int) $count)
+                ->all(),
+            'figures' => [
+                [$visible()->count(), __('Updates published')],
+                [$visible()->where('published_at', '>=', now()->subDays(30))->count(), __('In the last 30 days')],
+                [$visible()->where('category', 'circular')->count(), __('Circulars')],
+            ],
+            'member' => $member,
         ]);
     }
 
