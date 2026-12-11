@@ -15,10 +15,50 @@ use Illuminate\Support\Facades\Cache;
  */
 final class ChapterDirectory
 {
-    public const CACHE_KEY = 'public.chapters';
+    public const CACHE_KEY = 'public.chapters.v2';
 
     /**
-     * @return list<array{id: int, code: string, name: string, chapters: list<string>, schools: int}>
+     * Nigeria's six geopolitical zones, by ISO 3166-2:NG state code.
+     *
+     * @var array<string, list<string>>
+     */
+    public const ZONES = [
+        'north-central' => ['BE', 'FC', 'KO', 'KW', 'NA', 'NI', 'PL'],
+        'north-east' => ['AD', 'BA', 'BO', 'GO', 'TA', 'YO'],
+        'north-west' => ['JI', 'KD', 'KE', 'KN', 'KT', 'SO', 'ZA'],
+        'south-east' => ['AB', 'AN', 'EB', 'EN', 'IM'],
+        'south-south' => ['AK', 'BY', 'CR', 'DE', 'ED', 'RI'],
+        'south-west' => ['EK', 'LA', 'OG', 'ON', 'OS', 'OY'],
+    ];
+
+    /**
+     * @return array<string, string>
+     */
+    public static function zoneLabels(): array
+    {
+        return [
+            'north-central' => __('North Central'),
+            'north-east' => __('North East'),
+            'north-west' => __('North West'),
+            'south-east' => __('South East'),
+            'south-south' => __('South South'),
+            'south-west' => __('South West'),
+        ];
+    }
+
+    public static function zoneOf(string $code): ?string
+    {
+        foreach (self::ZONES as $zone => $codes) {
+            if (in_array(strtoupper($code), $codes, true)) {
+                return $zone;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @return list<array{id: int, code: string, name: string, zone: string|null, chapters: list<string>, schools: int}>
      */
     public static function all(): array
     {
@@ -36,6 +76,7 @@ final class ChapterDirectory
                     'id' => (int) $state->id,
                     'code' => (string) $state->code,
                     'name' => (string) $state->name,
+                    'zone' => self::zoneOf((string) $state->code),
                     'chapters' => $chapters->get($state->id, collect())->pluck('name')->map(fn ($name): string => (string) $name)->values()->all(),
                     'schools' => (int) ($schools[$state->id] ?? 0),
                 ])

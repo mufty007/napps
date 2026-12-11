@@ -163,7 +163,7 @@
             </div>
         </div>
         <div class="border-t border-white/10">
-            <div class="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 text-xs text-white/70 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+            <div class="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-6 text-xs text-white/70 sm:flex-row sm:items-center sm:justify-between sm:px-6">
                 <p>&copy; {{ now()->year }} {{ config('napps.full_name') }}</p>
                 <p>{{ __('Parents are added by their school or chapter. Data handled under the Nigeria Data Protection Act 2023.') }}</p>
             </div>

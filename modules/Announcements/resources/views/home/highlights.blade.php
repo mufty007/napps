@@ -1,6 +1,6 @@
 {{-- Landing page strips: the next events and the latest news (fed by HomeHighlights). --}}
 @if ($homeEvents->isNotEmpty())
-    <section class="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20" aria-labelledby="whats-on-heading">
+    <section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20" aria-labelledby="whats-on-heading">
         <div class="flex flex-wrap items-end justify-between gap-4">
             <div class="max-w-2xl">
                 <p class="kicker">{{ __("What's on") }}</p>
@@ -18,7 +18,7 @@
 
 @if ($homeNews->isNotEmpty())
     <section class="border-t border-line bg-white" aria-labelledby="news-heading">
-        <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+        <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
             <div class="flex flex-wrap items-end justify-between gap-4">
                 <div class="max-w-2xl">
                     <p class="kicker">{{ __('From the association') }}</p>

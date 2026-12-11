@@ -42,52 +42,43 @@ export function registerBrowse(Alpine) {
         },
     }));
 
-    // Chapters directory: same shell, plus client-side search / zone / pagination.
-    Alpine.data('chaptersBrowse', ({ states = [], zones = {} } = {}) => ({
+    // Chapters directory. The states are rendered by Blade (so #state-kn links
+    // and no-JS visitors work); this only hides the ones a filter rules out.
+    // `states` is [{ zone, search }] in the same order as the rendered list.
+    Alpine.data('chaptersBrowse', ({ states = [] } = {}) => ({
         ...browseState('chapters'),
         q: '',
         zone: 'all',
-        page: 1,
-        perPage: 15,
-        zones,
         states,
         init() {
             this.initBrowse();
-            this.$watch('q', () => {
-                this.page = 1;
-            });
-        },
-        match(state) {
-            const needle = this.q.trim().toLowerCase();
-            const nameOk = ! needle || state.name.toLowerCase().includes(needle);
-            if (! nameOk) {
-                return false;
+            // A link to one state (#state-kn) lands in the list view, which carries the ids.
+            if (window.location.hash.startsWith('#state-') && this.view !== 'grid') {
+                this.view = 'grid';
+                this.$nextTick(() => document.getElementById(window.location.hash.slice(1))?.scrollIntoView());
             }
-            if (this.zone === 'all') {
+        },
+        match(index) {
+            const state = this.states[index];
+            if (! state) {
                 return true;
             }
+            const needle = this.q.trim().toLowerCase();
 
-            return (this.zones[this.zone] || []).includes(state.code);
+            return (this.zone === 'all' || state.zone === this.zone) && (! needle || state.search.includes(needle));
         },
-        get filtered() {
-            return this.states.filter((state) => this.match(state));
+        get shown() {
+            return this.states.filter((_, index) => this.match(index)).length;
         },
-        get pages() {
-            return Math.max(1, Math.ceil(this.filtered.length / this.perPage));
-        },
-        get pageItems() {
-            const start = (this.page - 1) * this.perPage;
-
-            return this.filtered.slice(start, start + this.perPage);
+        get filtering() {
+            return this.q.trim() !== '' || this.zone !== 'all';
         },
         setZone(value) {
             this.zone = value;
-            this.page = 1;
         },
         clear() {
             this.q = '';
             this.zone = 'all';
-            this.page = 1;
         },
     }));
 }

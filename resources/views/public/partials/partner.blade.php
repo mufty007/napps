@@ -3,8 +3,8 @@
     $tel = 'tel:'.preg_replace('/[^0-9+]/', '', (string) $contact['phone']);
 @endphp
 {{-- "Partner with NAPPS" + "Get in touch", as on napps.com.ng. --}}
-<section class="px-4 pt-16 sm:px-6 sm:pt-24" aria-labelledby="partner-heading">
-    <div class="mx-auto grid max-w-6xl overflow-hidden rounded-[2rem] bg-brand-700 text-white lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+<section class="mx-auto max-w-7xl px-4 pt-16 sm:px-6 sm:pt-24" aria-labelledby="partner-heading">
+    <div class="grid overflow-hidden rounded-[2rem] bg-brand-700 text-white lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         <div class="flex flex-col p-6 sm:p-10 lg:p-14">
             <span class="w-fit rounded-2xl bg-white p-2">
                 <img src="{{ asset('images/napps-seal.png') }}" alt="" class="h-14 w-auto" width="60" height="56" loading="lazy" decoding="async">

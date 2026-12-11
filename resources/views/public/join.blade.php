@@ -11,7 +11,7 @@
         </x-slot:aside>
     </x-public.page-hero>
 
-    <section class="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+    <section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
         <h2 class="text-2xl font-bold tracking-tight text-ink">{{ __('How registration works') }}</h2>
         <ol class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             @foreach ([

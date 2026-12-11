@@ -16,7 +16,7 @@
         :description="__('Questions about membership, training or partnerships? The national secretariat is ready to help, with fast, friendly support.')"
     />
 
-    <section class="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16" aria-label="{{ __('Ways to reach us') }}">
+    <section class="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16" aria-label="{{ __('Ways to reach us') }}">
         <ul @class(['grid gap-4 sm:grid-cols-2', 'lg:grid-cols-4' => $whatsapp, 'lg:grid-cols-3' => ! $whatsapp])>
             <li>
                 <a href="{{ $tel }}" class="group flex h-full flex-col rounded-3xl border border-line bg-white p-6 transition hover:border-brand-200 hover:shadow-card">
@@ -77,7 +77,7 @@
 
     {{-- Questions --}}
     <section class="border-t border-line bg-white" aria-labelledby="faq-heading">
-        <div class="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)] lg:gap-16">
+        <div class="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)] lg:gap-16">
             <div>
                 <p class="kicker">{{ __('Questions') }}</p>
                 <h2 id="faq-heading" class="mt-3 text-3xl font-bold tracking-tight text-ink text-balance sm:text-4xl">{{ __('Before you call') }}</h2>
